@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+      "module": "commonjs",
+       "moduleResolution": "node",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "target": "es6",
+      "outDir": "dist",
+      "typeRoots": ["./node_modules/@types", "./types", "."],
+      "types": ["node"],
+      "rootDir": "functions",
+    "strict": true,
+    "esModuleInterop": true
+  },
+  "include": ["functions/src/**/*"]
+}

@@ -1,0 +1,104 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+firebase-debug.log*
+firebase-debug.*.log*
+**/logs
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Firebase
+.firebase
+.firebaserc
+firebase.json
+
+# Dependencies
+/node_modules
+/functions/node_modules
+
+# Build output
+/dist
+/functions/lib
+
+# Sensitive files
+k.json
+m.json
+t.json
+v.json
+op.json
+knex.json
+serviceAccountKey.json
+serviceAccountKey-mobile.json
+functions/src/serviceAccountKey.json
+functions/src/serviceAccountKey-mobile.json
+private.key
+public.key
+*.pem
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Editor-specific files
+.vscode
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory
+coverage
+.nyc_output
+
+# Compiled binary addons
+build/Release
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# dataconnect generated files
+.dataconnect
+
+# TypeScript
+*.js
+*.js.map
+*.d.ts
+!functions/src/api.js
+!functions/src/filters.js
+!functions/src/firestore.js
+!functions/src/index.js
+!functions/src/inferred-filters.js
+!functions/src/insert.js
+!functions/src/schema.js

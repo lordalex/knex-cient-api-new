@@ -1,0 +1,744 @@
+{
+    "Company": [
+        {
+            "id": "5883ee52-e79f-4692-b75e-82001f679341",
+            "name": "Warehouse",
+            "location": {
+                "id": "0e52f1f6-f1f1-46c8-8fdf-056ae4047561",
+                "name": "Location aaf60824-af32-4b94-a06d-7731da00cb7e",
+                "events": []
+            },
+            "company": {
+                "id": "1b1c18da-5a18-4778-9220-905691fbebb6"
+            }
+        },
+        {
+            "id": "86b1f16b-014a-4d18-9c5f-3f1a87c18442",
+            "name": "Headquarters",
+            "location": {
+                "id": "c0d4fb1d-538b-4153-9f87-2ef2cdcab70f",
+                "name": "Location e3ff73f0-7428-40b8-bacf-5c432aba9a59",
+                "events": []
+            },
+            "company": {
+                "id": "a2d52301-4685-46ff-b68c-17496580f2fa"
+            }
+        },
+        {
+            "id": "b6d51523-8c7d-48fa-887d-708031cc67a3",
+            "name": "Factory",
+            "location": {
+                "id": "93354b28-c4d0-4c20-93c5-ac77f908ed0f",
+                "name": "Location 4a514b53-cfa8-4b3d-85bc-a16f4da7f371",
+                "events": []
+            },
+            "company": {
+                "id": "51e25692-3141-42d0-a7f0-d5eaa6453c98"
+            }
+        },
+        {
+            "id": "170c77e0-2003-4130-9e72-2a003529775b",
+            "name": "Research Lab",
+            "location": {
+                "id": "ffe693b1-d4fa-4027-baa3-58998b474c8f",
+                "name": "Location 32396b68-168b-4496-b96c-8fbb61069e9f",
+                "events": []
+            },
+            "company": {
+                "id": "4e20bd77-dcce-4c50-b1e1-e2723acc595b"
+            }
+        },
+        {
+            "id": "30900f01-3619-4301-83aa-ccdfcfef0e54",
+            "name": "Branch Office",
+            "location": {
+                "id": "42045496-ea3b-4bfd-afd1-fab65fa5a0e1",
+                "name": "Location 62fecc3f-17ea-44ab-90a5-2239ed70231c",
+                "events": []
+            },
+            "company": {
+                "id": "d89dd9c5-515a-4592-a752-64015c89439c"
+            }
+        }
+    ],
+    "Site": [
+        {
+            "id": "5883ee52-e79f-4692-b75e-82001f679341",
+            "name": "Warehouse",
+            "Company": {
+                "id": "1b1c18da-5a18-4778-9220-905691fbebb6"
+            }
+        },
+        {
+            "id": "86b1f16b-014a-4d18-9c5f-3f1a87c18442",
+            "name": "Headquarters",
+            "Company": {
+                "id": "a2d52301-4685-46ff-b68c-17496580f2fa"
+            }
+        },
+        {
+            "id": "b6d51523-8c7d-48fa-887d-708031cc67a3",
+            "name": "Factory",
+            "Company": {
+                "id": "51e25692-3141-42d0-a7f0-d5eaa6453c98"
+            }
+        },
+        {
+            "id": "170c77e0-2003-4130-9e72-2a003529775b",
+            "name": "Research Lab",
+            "Company": {
+                "id": "4e20bd77-dcce-4c50-b1e1-e2723acc595b"
+            }
+        },
+        {
+            "id": "30900f01-3619-4301-83aa-ccdfcfef0e54",
+            "name": "Branch Office",
+            "Company": {
+                "id": "d89dd9c5-515a-4592-a752-64015c89439c"
+            }
+        }
+    ],
+    "Location": [
+        {
+            "id": "c06aa25a-cb6f-433c-8652-b2a41aab9e35",
+            "name": "Location A",
+            "Site": {
+                "id": "5883ee52-e79f-4692-b75e-82001f679341"
+            },
+            "parkingSpaces": [
+                {
+                    "spaceId": "C5",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "C7",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C8",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "E14",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "A7",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A1",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "B9",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "C1",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A20",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "D1",
+                    "isOccupied": false
+                }
+            ],
+            "lockerSpaces": [
+                {
+                    "lockerId": "5E",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "3D",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "4E",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "4A",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "1E",
+                    "contentsDescription": "Locker for car keys"
+                }
+            ]
+        },
+        {
+            "id": "94eb2e6d-8a10-4854-a005-98be5891c57e",
+            "name": "Location A",
+            "Site": {
+                "id": "86b1f16b-014a-4d18-9c5f-3f1a87c18442"
+            },
+            "parkingSpaces": [
+                {
+                    "spaceId": "B3",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A15",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "E8",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "A19",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C12",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A17",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "B10",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "C18",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "D6",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "E13",
+                    "isOccupied": true
+                }
+            ],
+            "lockerSpaces": [
+                {
+                    "lockerId": "3D",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "2E",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "1A",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "4B",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "3A",
+                    "contentsDescription": "Locker for car keys"
+                }
+            ]
+        },
+        {
+            "id": "e62b5d3a-73b1-4e49-bba9-b1fa10e0970b",
+            "name": "Location C",
+            "Site": {
+                "id": "51e25692-3141-42d0-a7f0-d5eaa6453c98"
+            },
+            "parkingSpaces": [
+                {
+                    "spaceId": "A1",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "B10",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "C4",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "D7",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "E3",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "C12",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A15",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "D9",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "B5",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C8",
+                    "isOccupied": true
+                }
+            ],
+            "lockerSpaces": [
+                {
+                    "lockerId": "3B",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "1C",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "2D",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "4A",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "2E",
+                    "contentsDescription": "Locker for car keys"
+                }
+            ]
+        },
+        {
+            "id": "ffb9df68-8994-4b83-a2d5-cc7f0a623c44",
+            "name": "Location D",
+            "Site": {
+                "id": "4e20bd77-dcce-4c50-b1e1-e2723acc595b"
+            },
+            "parkingSpaces": [
+                {
+                    "spaceId": "C4",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "A4",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "E16",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "A11",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C9",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "D19",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "E6",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "D4",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "E2",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A6",
+                    "isOccupied": true
+                }
+            ],
+            "lockerSpaces": [
+                {
+                    "lockerId": "3E",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "5C",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "5C",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "2E",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "1D",
+                    "contentsDescription": "Locker for car keys"
+                }
+            ]
+        },
+        {
+            "id": "1dbed51d-11bb-4688-ac44-014c3f2f126e",
+            "name": "Location E",
+            "Site": {
+                "id": "d89dd9c5-515a-4592-a752-64015c89439c"
+            },
+            "parkingSpaces": [
+                {
+                    "spaceId": "B18",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C3",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "D1",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C13",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "A1",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "B4",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "A1",
+                    "isOccupied": true
+                },
+                {
+                    "spaceId": "E19",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "C1",
+                    "isOccupied": false
+                },
+                {
+                    "spaceId": "D3",
+                    "isOccupied": false
+                }
+            ],
+            "lockerSpaces": [
+                {
+                    "lockerId": "3B",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "1D",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "5C",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "3D",
+                    "contentsDescription": "Locker for car keys"
+                },
+                {
+                    "lockerId": "2E",
+                    "contentsDescription": "Locker for car keys"
+                }
+            ]
+        }
+    ],
+    "UserAttendant": [
+        {
+            "id": "79cb8d16-ea50-4041-bf60-479ba5443569",
+            "firstname": "Attendant Jane",
+            "lastname": "Wayne",
+            "role": "Valet",
+            "status": "inactive",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "c06aa25a-cb6f-433c-8652-b2a41aab9e35"
+            }
+        },
+        {
+            "id": "48085aa9-b191-40bd-9079-5fa01bb43f98",
+            "firstname": "Attendant John",
+            "lastname": "Johnson",
+            "role": "Supervisor",
+            "status": "inactive",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "c06aa25a-cb6f-433c-8652-b2a41aab9e35"
+            }
+        },
+        {
+            "id": "cd2d8a3b-e6d0-4c4e-9965-6a7504361e70",
+            "firstname": "Attendant Jane",
+            "lastname": "Doe",
+            "role": "Cashier",
+            "status": "active",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "94eb2e6d-8a10-4854-a005-98be5891c57e"
+            }
+        },
+        {
+            "id": "59251be4-aa1c-4aa4-b597-b02e9318de17",
+            "firstname": "Attendant Mark",
+            "lastname": "Smith",
+            "role": "Manager",
+            "status": "active",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "94eb2e6d-8a10-4854-a005-98be5891c57e"
+            }
+        },
+        {
+            "id": "51e67bac-9a48-4cb9-b5e8-d48786f2b771",
+            "firstname": "Attendant Emily",
+            "lastname": "Johnson",
+            "role": "Supervisor",
+            "status": "inactive",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "e62b5d3a-73b1-4e49-bba9-b1fa10e0970b"
+            }
+        },
+        {
+            "id": "b47394d4-29cb-409a-9452-ffdd851759e8",
+            "firstname": "Attendant Bruce",
+            "lastname": "Doe",
+            "role": "Valet",
+            "status": "inactive",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "e62b5d3a-73b1-4e49-bba9-b1fa10e0970b"
+            }
+        },
+        {
+            "id": "9722118a-9c24-4c0b-be0b-32a3971eadd0",
+            "firstname": "Attendant Emily",
+            "lastname": "Doe",
+            "role": "Manager",
+            "status": "active",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "ffb9df68-8994-4b83-a2d5-cc7f0a623c44"
+            }
+        },
+        {
+            "id": "dd002995-1618-4597-8a2d-92151d846726",
+            "firstname": "Attendant John",
+            "lastname": "Wayne",
+            "role": "Supervisor",
+            "status": "inactive",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "ffb9df68-8994-4b83-a2d5-cc7f0a623c44"
+            }
+        },
+        {
+            "id": "290e5301-6806-4ab7-a41f-dfdc239c0af0",
+            "firstname": "Attendant Emily",
+            "lastname": "Banner",
+            "role": "Cashier",
+            "status": "active",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "1dbed51d-11bb-4688-ac44-014c3f2f126e"
+            }
+        },
+        {
+            "id": "d63c9fe4-5f06-4a99-bd31-9d90d3a91cb3",
+            "firstname": "Attendant Jane",
+            "lastname": "Smith",
+            "role": "Manager",
+            "status": "active",
+            "created_at": "2024-10-11T08:23:18Z",
+            "updated_at": "2024-10-11T08:23:18Z",
+            "location": {
+                "id": "1dbed51d-11bb-4688-ac44-014c3f2f126e"
+            }
+        }
+    ],
+    "Client": [
+        {
+            "id": "9f2d46de-1f22-4989-8cc9-6b784aafef5c",
+            "firstname": "Client Bruce",
+            "lastname": "Wayne",
+            "email": "client.wayne@example.com",
+            "phone": "+18404313532",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "7579908c-d503-44b6-9193-13417c7f0242",
+            "firstname": "Client Bruce",
+            "lastname": "Johnson",
+            "email": "client.jane@example.com",
+            "phone": "+11805263897",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "78c838fb-fedf-47f0-8c38-2ec40511ab79",
+            "firstname": "Client Bruce",
+            "lastname": "Johnson",
+            "email": "client.bruce@example.com",
+            "phone": "+17984948647",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "89b930a8-0aff-4bd7-bafe-e193e81cae22",
+            "firstname": "Client John",
+            "lastname": "Wayne",
+            "email": "client.bruce@example.com",
+            "phone": "+13027088803",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "20839b68-5f77-4d6a-95ef-000473981a46",
+            "firstname": "Client John",
+            "lastname": "Doe",
+            "email": "client.wayne@example.com",
+            "phone": "+12192753706",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        }
+    ],
+    "Ticket": [
+        {
+            "id": "5eed1fe3-ad79-40b9-9669-3aae82ec5d57",
+            "ticket_number": "468828",
+            "user_client": {
+                "id": "9f2d46de-1f22-4989-8cc9-6b784aafef5c"
+            },
+            "user_attendant": {
+                "id": "d63c9fe4-5f06-4a99-bd31-9d90d3a91cb3"
+            },
+            "location": {
+                "id": "1dbed51d-11bb-4688-ac44-014c3f2f126e"
+            },
+            "status": "Departure",
+            "parkingSpace": {
+                "spaceId": "C5"
+            },
+            "lockerSpace": {
+                "lockerId": "5B"
+            },
+            "arrivalPhoto": "",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "d36f6f20-802b-4a4d-83b9-f857b362a4c4",
+            "ticket_number": "580225",
+            "user_client": {
+                "id": "20839b68-5f77-4d6a-95ef-000473981a46"
+            },
+            "user_attendant": {
+                "id": "79cb8d16-ea50-4041-bf60-479ba5443569"
+            },
+            "location": {
+                "id": "c06aa25a-cb6f-433c-8652-b2a41aab9e35"
+            },
+            "status": "Processing-Arrival",
+            "parkingSpace": {
+                "spaceId": "C15"
+            },
+            "lockerSpace": {
+                "lockerId": "1A"
+            },
+            "arrivalPhoto": "",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "13aba597-d800-420e-8935-784c9de2fb66",
+            "ticket_number": "988749",
+            "user_client": {
+                "id": "9f2d46de-1f22-4989-8cc9-6b784aafef5c"
+            },
+            "user_attendant": {
+                "id": "59251be4-aa1c-4aa4-b597-b02e9318de17"
+            },
+            "location": {
+                "id": "94eb2e6d-8a10-4854-a005-98be5891c57e"
+            },
+            "status": "Processing-Arrival",
+            "parkingSpace": {
+                "spaceId": "A11"
+            },
+            "lockerSpace": {
+                "lockerId": "3A"
+            },
+            "arrivalPhoto": "",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "435da8fc-a121-4dcf-89fd-ddbb4e6396f0",
+            "ticket_number": "276383",
+            "user_client": {
+                "id": "9f2d46de-1f22-4989-8cc9-6b784aafef5c"
+            },
+            "user_attendant": {
+                "id": "cd2d8a3b-e6d0-4c4e-9965-6a7504361e70"
+            },
+            "location": {
+                "id": "94eb2e6d-8a10-4854-a005-98be5891c57e"
+            },
+            "status": "Complete",
+            "parkingSpace": {
+                "spaceId": "C6"
+            },
+            "lockerSpace": {
+                "lockerId": "1C"
+            },
+            "arrivalPhoto": "",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        },
+        {
+            "id": "25c36e42-1b43-4a57-ae7c-7d39045d89a7",
+            "ticket_number": "580747",
+            "user_client": {
+                "id": "9f2d46de-1f22-4989-8cc9-6b784aafef5c"
+            },
+            "user_attendant": {
+                "id": "290e5301-6806-4ab7-a41f-dfdc239c0af0"
+            },
+            "location": {
+                "id": "1dbed51d-11bb-4688-ac44-014c3f2f126e"
+            },
+            "status": "Complete",
+            "parkingSpace": {
+                "spaceId": "C15"
+            },
+            "lockerSpace": {
+                "lockerId": "1A"
+            },
+            "arrivalPhoto": "",
+            "created_at": "2024-10-11T08:25:49Z",
+            "updated_at": "2024-10-11T08:25:49Z"
+        }
+    ]
+}
