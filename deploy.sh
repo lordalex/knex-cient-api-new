@@ -1,16 +1,10 @@
 #!/bin/bash
 
-echo "Installing npm packages..."
-npm install
-
-echo "Installing @types/node dev dependency..."
-npm install --save-dev @types/node
-
-echo "Compiling TypeScript..."
-npx tsc
-
 echo "Running checklogin.ps1 script..."
 bash checklogin.sh
+
+echo "Building functions..."
+(cd functions && npm install && npm run build)
 
 # Load environment variables from .env file
 echo "Loading .env variables..."
@@ -18,8 +12,6 @@ while IFS= read -r line; do
   if [[ "$line" =~ ^([^=]+)=(.*)$ ]]; then
     name="${BASH_REMATCH[1]}"
     value="${BASH_REMATCH[2]}"
-    name=$(echo "$name" | xargs)
-    value=$(echo "$value" | xargs)
     if [[ "$value" == *'"'* ]]; then
         value=$(echo "$value" | sed 's/\\"/\"/g' | sed 's/\\n/ /g')
     fi
@@ -43,6 +35,7 @@ gcloud functions deploy api \
   --region us-east1 \
   --gen2 \
   --entry-point api \
+  --source ./functions \
   --set-env-vars PRIVATE_KEY="$privateKey" \
   --set-env-vars PUBLIC_KEY="$publicKey" \
   --set-env-vars SERVICE_ACCOUNT_JSON="$serviceAccountJsonBase64" \
@@ -52,4 +45,3 @@ gcloud functions deploy api \
 
 echo "Deployment process completed."
 date
-
