@@ -18,7 +18,7 @@ while IFS= read -r line; do
     echo "Loaded '$name' with value '$value'"
     export "$name"="$value"
   fi
-done < "$PWD/.env"
+done < "$PWD/functions/.env"
 echo "Deploying gcloud functions..."
 
 privateKey="$PRIVATE_KEY"
@@ -41,7 +41,8 @@ gcloud functions deploy api \
   --set-env-vars SERVICE_ACCOUNT_JSON="$serviceAccountJsonBase64" \
   --set-env-vars BACKEND_TOKEN="$BACKEND_TOKEN" \
   --set-env-vars KNEX_BACKEND_TOKEN="$BACKEND_TOKEN" \
-  --set-env-vars KNEX_API_URL="$KNEX_API_URL"
+  --set-env-vars KNEX_API_URL="$KNEX_API_URL" \
+  --set-env-vars KNEX_API_KEY="$KNEX_API_KEY"
 
 echo "Deployment process completed."
 date

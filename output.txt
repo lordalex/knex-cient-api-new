@@ -3,353 +3,45 @@
 find 'functions/src' -type f 
 find 'functions/src' -type f   \( -path './node_modules' -prune \) -o
 find 'functions/src' -type f   \( -path './node_modules' -prune \) -o \( -false -o -regex '.*ts' \) -print
-Found file: functions/src/firestore.ts
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
-import * as serviceAccount from './serviceAccountKey.json';
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
-  databaseURL: "https://api0-ece5f.firebaseio.com"
-});
+Found file: functions/src/tracer.ts
 
-const db = admin.firestore();
+import {logger} from "./logger";
 
-export const addDocument = functions.https.onRequest(async (req, res) => {
-    try {
-        const data = {
-            name: req.body.name,
-            age: req.body.age,
-            city: req.body.city
-        };
-        const docRef = await db.collection('users').add(data);
-        res.status(200).send(`Document added with ID: ${docRef.id}`);
-    } catch (error) {
-        console.error("Error adding document: ", error);
-        res.status(500).send("Error adding document.");
+export class Trace {
+  private readonly stack: string[] = [];
+  private readonly startTime: number;
+  public readonly traceId: string;
+
+  constructor(private readonly name: string) {
+    this.startTime = Date.now();
+    this.traceId = this.generateTraceId();
+    this.push(`Trace started: ${name}`);
+  }
+
+  private generateTraceId(length = 16): string {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let result = "";
+    for (let i = 0; i < length; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-});-----------------------------
-Found file: functions/src/schema.ts
-import { 
-  GraphQLObjectType, 
-  GraphQLSchema, 
-  GraphQLInt, 
-  GraphQLString, 
-  GraphQLList, 
-  GraphQLNonNull, 
-  GraphQLBoolean, 
-  GraphQLInputObjectType 
-} from 'graphql';
+    return result;
+  }
 
-// Define the VehicleModelType and VehicleMakeType later to avoid circular dependencies
-let VehicleModelType: GraphQLObjectType;
-let VehicleMakeType: GraphQLObjectType;
+  push(step: string, data?: unknown) {
+    const duration = Date.now() - this.startTime;
+    const message = `[+${duration}ms] ${step}`;
+    this.stack.push(message);
+    logger.debug(message, {trace: this.name, traceId: this.traceId, stepData: data});
+  }
 
-const ApiKeyType = new GraphQLObjectType({
-  name: 'ApiKey',
-  fields: () => ({
-    id: { type: new GraphQLNonNull(GraphQLInt) },
-    apiKey: { type: new GraphQLNonNull(GraphQLString) },
-    status: { type: new GraphQLNonNull(GraphQLString) },
-    modified: { type: new GraphQLNonNull(GraphQLString) },
-    created: { type: new GraphQLNonNull(GraphQLString) },
-  }),
-});
-
-const EmailSettingType = new GraphQLObjectType({
-  name: 'EmailSetting',
-  fields: () => ({
-    id: { type: new GraphQLNonNull(GraphQLInt) },
-    subject: { type: new GraphQLNonNull(GraphQLString) },
-    message: { type: new GraphQLNonNull(GraphQLString) },
-    modified: { type: new GraphQLNonNull(GraphQLString) },
-    created: { type: new GraphQLNonNull(GraphQLString) },
-  }),
-});
-
-const VehicleColorType = new GraphQLObjectType({
-  name: 'VehicleColor',
-  fields: () => ({
-    id: { type: new GraphQLNonNull(GraphQLInt) },
-    name: { type: new GraphQLNonNull(GraphQLString) },
-    modelId: { type: new GraphQLNonNull(GraphQLInt) },
-    updatedAt: { type: new GraphQLNonNull(GraphQLString) },
-    created: { type: new GraphQLNonNull(GraphQLString) },
-    model: { type: VehicleModelType },
-  }),
-});
-
-VehicleMakeType = new GraphQLObjectType({
-  name: 'VehicleMake',
-  fields: () => ({
-    id: { type: new GraphQLNonNull(GraphQLInt) },
-    name: { type: new GraphQLNonNull(GraphQLString) },
-    updatedAt: { type: new GraphQLNonNull(GraphQLString) },
-    created: { type: new GraphQLNonNull(GraphQLString) },
-    models: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(VehicleModelType))) },
-  }),
-});
-
-VehicleModelType = new GraphQLObjectType({
-  name: 'VehicleModel',
-  fields: () => ({
-    id: { type: new GraphQLNonNull(GraphQLInt) },
-    name: { type: new GraphQLNonNull(GraphQLString) },
-    makeId: { type: new GraphQLNonNull(GraphQLInt) },
-    updatedAt: { type: new GraphQLNonNull(GraphQLString) },
-    created: { type: new GraphQLNonNull(GraphQLString) },
-    make: { type: VehicleMakeType },
-    colors: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(VehicleColorType))) },
-  }),
-});
-
-const QueryType = new GraphQLObjectType({
-  name: 'Query',
-  fields: {
-    apiKey: {
-      type: ApiKeyType,
-      args: { id: { type: new GraphQLNonNull(GraphQLInt) } },
-    },
-    apiKeys: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(ApiKeyType))) },
-    emailSetting: {
-      type: EmailSettingType,
-      args: { id: { type: new GraphQLNonNull(GraphQLInt) } },
-    },
-    emailSettings: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(EmailSettingType))) },
-    vehicleColor: {
-      type: VehicleColorType,
-      args: { id: { type: new GraphQLNonNull(GraphQLInt) } },
-    },
-    vehicleColors: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(VehicleColorType))) },
-    vehicleMake: {
-      type: VehicleMakeType,
-      args: { id: { type: new GraphQLNonNull(GraphQLInt) } },
-    },
-    vehicleMakes: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(VehicleMakeType))) },
-    vehicleModel: {
-      type: VehicleModelType,
-      args: { id: { type: new GraphQLNonNull(GraphQLInt) } },
-    },
-    vehicleModels: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(VehicleModelType))) },
-  },
-});
-
-const ApiKeyInputType = new GraphQLInputObjectType({
-  name: 'ApiKeyInput',
-  fields: {
-    apiKey: { type: new GraphQLNonNull(GraphQLString) },
-    status: { type: new GraphQLNonNull(GraphQLString) },
-  },
-});
-
-const EmailSettingInputType = new GraphQLInputObjectType({
-  name: 'EmailSettingInput',
-  fields: {
-    subject: { type: new GraphQLNonNull(GraphQLString) },
-    message: { type: new GraphQLNonNull(GraphQLString) },
-  },
-});
-
-const VehicleColorInputType = new GraphQLInputObjectType({
-  name: 'VehicleColorInput',
-  fields: {
-    name: { type: new GraphQLNonNull(GraphQLString) },
-    modelId: { type: new GraphQLNonNull(GraphQLInt) },
-  },
-});
-
-const VehicleMakeInputType = new GraphQLInputObjectType({
-  name: 'VehicleMakeInput',
-  fields: {
-    name: { type: new GraphQLNonNull(GraphQLString) },
-  },
-});
-
-const VehicleModelInputType = new GraphQLInputObjectType({
-  name: 'VehicleModelInput',
-  fields: {
-    name: { type: new GraphQLNonNull(GraphQLString) },
-    makeId: { type: new GraphQLNonNull(GraphQLInt) },
-  },
-});
-
-const MutationType = new GraphQLObjectType({
-  name: 'Mutation',
-  fields: {
-    createApiKey: {
-      type: new GraphQLNonNull(ApiKeyType),
-      args: { input: { type: new GraphQLNonNull(ApiKeyInputType) } },
-    },
-    updateApiKey: {
-      type: new GraphQLNonNull(ApiKeyType),
-      args: {
-        id: { type: new GraphQLNonNull(GraphQLInt) },
-        input: { type: new GraphQLNonNull(ApiKeyInputType) },
-      },
-    },
-    deleteApiKey: {
-      type: new GraphQLNonNull(GraphQLBoolean),
-      args: { id: { type: new GraphQLNonNull(GraphQLInt) } },
-    },
-    // Similar mutation fields for EmailSetting, VehicleColor, VehicleMake, and VehicleModel
-  },
-});
-
-export const schema = new GraphQLSchema({
-  query: QueryType,
-  mutation: MutationType,
-});
------------------------------
-Found file: functions/src/filters.ts
-import { GraphQLScalarType, Kind } from 'graphql';
-
-export type FilterResult = {
-    error?: string;
-    data?: any;
-};
-
-interface Filters {
-    [key: string]: (value: any, config?: any) => FilterResult;
+  getStack(): string[] {
+    return this.stack;
+  }
 }
-
-export const filters: Filters = {
-    String: (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String" };
-        }
-        if (value.length < 2) {
-            return { error: "String too Short" };
-        }
-        return { data: value };
-    },
-
-    Int: (value: any): FilterResult => {
-        if (typeof value !== 'number' || !Number.isInteger(value)) {
-            return { error: "Not a valid Integer" };
-        }
-        return { data: value };
-    },
-
-    Float: (value: any): FilterResult => {
-        if (typeof value !== 'number') {
-            return { error: "Not a valid Float" };
-        }
-        return { data: value };
-    },
-
-    Boolean: (value: any): FilterResult => {
-        if (typeof value !== 'boolean') {
-            return { error: "Not a valid Boolean" };
-        }
-        return { data: value };
-    },
-
-    ID: (value: any): FilterResult => {
-        if (typeof value !== 'string' && typeof value !== 'number') {
-            return { error: "Not a valid ID" };
-        }
-        return { data: value.toString() };
-    },
-
-    Email: (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Email" };
-        }
-        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (regex.test(value)) {
-            return { data: value };
-        }
-        return { error: "Not a valid Email Address" };
-    },
-
-    Date: (value: any): FilterResult => {
-        if (!(value instanceof Date) && typeof value !== 'string') {
-            return { error: "Not a valid Date" };
-        }
-        const date = value instanceof Date ? value : new Date(value);
-        if (isNaN(date.getTime())) {
-            return { error: "Invalid Date format" };
-        }
-        return { data: date };
-    },
-
-    PhoneNumber: (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Phone Number" };
-        }
-        const regex = /^\+(?:[0-9][ -]?){6,14}[0-9]$/;
-        if (regex.test(value)) {
-            return { data: value };
-        }
-        return { error: "Not a valid Phone Number" };
-    }
-};
-
-// Custom GraphQL scalar types
-export const EmailScalar = new GraphQLScalarType({
-    name: 'Email',
-    description: 'Email custom scalar type',
-    serialize(value) {
-        return filters.Email(value).data;
-    },
-    parseValue(value) {
-        return filters.Email(value).data;
-    },
-    parseLiteral(ast) {
-        if (ast.kind === Kind.STRING) {
-            return filters.Email(ast.value).data;
-        }
-        return null;
-    },
-});
-
-export const DateScalar = new GraphQLScalarType({
-    name: 'Date',
-    description: 'Date custom scalar type',
-    serialize(value) {
-        return filters.Date(value).data;
-    },
-    parseValue(value) {
-        return filters.Date(value).data;
-    },
-    parseLiteral(ast) {
-        if (ast.kind === Kind.STRING || ast.kind === Kind.INT) {
-            return filters.Date(ast.value).data;
-        }
-        return null;
-    },
-});
-
-export const PhoneNumberScalar = new GraphQLScalarType({
-    name: 'PhoneNumber',
-    description: 'Phone Number custom scalar type',
-    serialize(value) {
-        return filters.PhoneNumber(value).data;
-    },
-    parseValue(value) {
-        return filters.PhoneNumber(value).data;
-    },
-    parseLiteral(ast) {
-        if (ast.kind === Kind.STRING) {
-            return filters.PhoneNumber(ast.value).data;
-        }
-        return null;
-    },
-});
-
-// Mapping between GraphQL types and filter functions
-export const graphqlTypeToFilter: { [key: string]: keyof typeof filters } = {
-    'String': 'String',
-    'Int': 'Int',
-    'Float': 'Float',
-    'Boolean': 'Boolean',
-    'ID': 'ID',
-    'Email': 'Email',
-    'Date': 'Date',
-    'PhoneNumber': 'PhoneNumber'
-};
 -----------------------------
 Found file: functions/src/inferred-filters.ts
-import { Storage } from '@google-cloud/storage';
+import {Storage} from "@google-cloud/storage";
+import {startTrace, log, LogLevel} from "./logging";
 
 export type FilterResult = {
     error?: string;
@@ -363,7 +55,7 @@ export interface Filters {
 }
 
 const storage = new Storage();
-let OpenAPISpec: OpenAPISpecification | null = null;
+let openApiSpec: OpenAPISpecification | null = null;
 
 interface OpenAPISpecification {
     components: {
@@ -394,222 +86,290 @@ interface OpenAPISchemaProperty {
     };
 }
 
+/**
+ * Loads the OpenAPI spec from GCS.
+ */
 async function loadOpenAPISpec(): Promise<void> {
-    if (!OpenAPISpec) {
-        const bucketName = 'knex-client24.appspot.com';
-        const fileName = 'openapi.json';
-        
-        try {
-            const [fileContents] = await storage.bucket(bucketName).file(fileName).download();
-            OpenAPISpec = JSON.parse(fileContents.toString('utf-8')) as OpenAPISpecification;
-        } catch (error) {
-            console.error('Error loading OpenAPI spec:', error);
-            throw new Error('Failed to load OpenAPI specification');
-        }
+  const trace = startTrace("loadOpenAPISpec");
+  if (!openApiSpec) {
+    const bucketName = "knex-client24.appspot.com";
+    const fileName = "openapi.json";
+
+    try {
+      trace.push(`Loading OpenAPI spec from gs://${bucketName}/${fileName}`);
+      const [fileContents] =
+        await storage.bucket(bucketName).file(fileName).download();
+      openApiSpec = JSON.parse(
+        fileContents.toString("utf-8")
+      ) as OpenAPISpecification;
+      trace.push("OpenAPI spec loaded successfully");
+    } catch (error) {
+      log(LogLevel.ERROR, "Error loading OpenAPI spec:", error, trace.getStack());
+      throw new Error("Failed to load OpenAPI specification");
     }
+  }
 }
 
+/**
+ * Creates a string filter.
+ * @param {string} format The format of the string.
+ * @return {FilterFunction} The filter function.
+ */
 function createStringFilter(format?: string): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String" };
-        }
-        if (format === 'date-time') {
-            if (isNaN(Date.parse(value))) {
-                return { error: "Not a valid date-time format" };
-            }
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String"};
+    }
+    if (format === "date-time") {
+      if (isNaN(Date.parse(value))) {
+        return {error: "Not a valid date-time format"};
+      }
+    }
+    return {data: value};
+  };
 }
 
-function createNumberFilter(type: 'integer' | 'number'): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'number') {
-            return { error: `Not a valid ${type}` };
-        }
-        if (type === 'integer' && !Number.isInteger(value)) {
-            return { error: "Not a valid Integer" };
-        }
-        return { data: value };
-    };
+/**
+ * Creates a number filter.
+ * @param {"integer" | "number"} type The type of the number.
+ * @return {FilterFunction} The filter function.
+ */
+function createNumberFilter(type: "integer" | "number"): FilterFunction {
+  return (value: any): FilterResult => {
+    if (typeof value !== "number") {
+      return {error: `Not a valid ${type}`};
+    }
+    if (type === "integer" && !Number.isInteger(value)) {
+      return {error: "Not a valid Integer"};
+    }
+    return {data: value};
+  };
 }
 
+/**
+ * Creates a boolean filter.
+ * @return {FilterFunction} The filter function.
+ */
 function createBooleanFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'boolean') {
-            return { error: "Not a valid Boolean" };
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "boolean") {
+      return {error: "Not a valid Boolean"};
+    }
+    return {data: value};
+  };
 }
 
+/**
+ * Creates an array filter.
+ * @param {FilterFunction} itemsType The type of the items in the array.
+ * @return {FilterFunction} The filter function.
+ */
 function createArrayFilter(itemsType: FilterFunction): FilterFunction {
-    return (value: any): FilterResult => {
-        if (!Array.isArray(value)) {
-            return { error: "Not a valid Array" };
-        }
-        const errors: string[] = [];
-        const filteredData = value.map((item, index) => {
-            const result = itemsType(item);
-            if (result.error) {
-                errors.push(`Item at index ${index}: ${result.error}`);
-            }
-            return result.data;
-        });
-        if (errors.length > 0) {
-            return { error: errors.join(', ') };
-        }
-        return { data: filteredData };
-    };
+  return (value: any): FilterResult => {
+    if (!Array.isArray(value)) {
+      return {error: "Not a valid Array"};
+    }
+    const errors: string[] = [];
+    const filteredData = value.map((item, index) => {
+      const result = itemsType(item);
+      if (result.error) {
+        errors.push(`Item at index ${index}: ${result.error}`);
+      }
+      return result.data;
+    });
+    if (errors.length > 0) {
+      return {error: errors.join(", ")};
+    }
+    return {data: filteredData};
+  };
 }
 
-function createObjectFilter(properties: { [key: string]: FilterFunction }): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'object' || value === null) {
-            return { error: "Not a valid Object" };
+/**
+ * Creates an object filter.
+ * @param {{ [key: string]: FilterFunction }} properties The properties of the object.
+ * @return {FilterFunction} The filter function.
+ */
+function createObjectFilter(
+  properties: { [key: string]: FilterFunction }
+): FilterFunction {
+  return (value: any): FilterResult => {
+    if (typeof value !== "object" || value === null) {
+      return {error: "Not a valid Object"};
+    }
+    const errors: string[] = [];
+    const filteredData: { [key: string]: any } = {};
+    for (const [key, filter] of Object.entries(properties)) {
+      if (Object.prototype.hasOwnProperty.call(value, key)) {
+        const result = filter(value[key]);
+        if (result.error) {
+          errors.push(`Property '${key}': ${result.error}`);
+        } else {
+          filteredData[key] = result.data;
         }
-        const errors: string[] = [];
-        const filteredData: { [key: string]: any } = {};
-        for (const [key, filter] of Object.entries(properties)) {
-            if (value.hasOwnProperty(key)) {
-                const result = filter(value[key]);
-                if (result.error) {
-                    errors.push(`Property '${key}': ${result.error}`);
-                } else {
-                    filteredData[key] = result.data;
-                }
-            }
-        }
-        if (errors.length > 0) {
-            return { error: errors.join(', ') };
-        }
-        return { data: filteredData };
-    };
+      }
+    }
+    if (errors.length > 0) {
+      return {error: errors.join(", ")};
+    }
+    return {data: filteredData};
+  };
 }
 
+/**
+ * Creates an email filter.
+ * @return {FilterFunction} The filter function.
+ */
 function createEmailFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Email" };
-        }
-        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (regex.test(value)) {
-            return { data: value };
-        }
-        return { error: "Not a valid Email Address" };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for Email"};
+    }
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (regex.test(value)) {
+      return {data: value};
+    }
+    return {error: "Not a valid Email Address"};
+  };
 }
 
+/**
+ * Creates a phone number filter.
+ * @return {FilterFunction} The filter function.
+ */
 function createPhoneNumberFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Phone Number" };
-        }
-        const regex = /^\+(?:[0-9][ -]?){6,14}[0-9]$/;
-        if (regex.test(value)) {
-            return { data: value };
-        }
-        return { error: "Not a valid Phone Number" };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for Phone Number"};
+    }
+    const regex = /^\+(?:[0-9][ -]?){6,14}[0-9]$/;
+    if (regex.test(value)) {
+      return {data: value};
+    }
+    return {error: "Not a valid Phone Number"};
+  };
 }
 
+/**
+ * Creates a name filter.
+ * @return {FilterFunction} The filter function.
+ */
 function createNameFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Name" };
-        }
-        if (value.length < 2) {
-            return { error: "Name too short" };
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for Name"};
+    }
+    if (value.length < 2) {
+      return {error: "Name too short"};
+    }
+    return {data: value};
+  };
 }
 
+/**
+ * Creates a GPS coordinates filter.
+ * @return {FilterFunction} The filter function.
+ */
 function createGPSCoordinatesFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for GPS Coordinates" };
-        }
-        const [lat, lon] = value.split(',').map(Number);
-        if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-            return { error: "Invalid GPS Coordinates" };
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for GPS Coordinates"};
+    }
+    const [lat, lon] = value.split(",").map(Number);
+    if (
+      isNaN(lat) || isNaN(lon) ||
+      lat < -90 || lat > 90 ||
+      lon < -180 || lon > 180
+    ) {
+      return {error: "Invalid GPS Coordinates"};
+    }
+    return {data: value};
+  };
 }
 
 /**
  * Filter for validating if the value is one of the allowed enum values.
- * @param allowedValues - Array of allowed enum values.
- * @returns A filter function that checks if the value is in the allowedValues.
+ * @param {string[]} allowedValues Array of allowed enum values.
+ * @return {FilterFunction} A filter function that checks if the value is in the allowedValues.
  */
 export function createEnumFilter(allowedValues: string[]): FilterFunction {
-    return (value: any): FilterResult => {
-        // Check if the value is within the allowed enum values
-        if (!allowedValues.includes(value)) {
-            return { error: `Invalid value: ${value}. Allowed values are: ${allowedValues.join(", ")}` };
-        }
-        // Return the valid value
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (!allowedValues.includes(value)) {
+      return {
+        error: `Invalid value: ${value}. Allowed values are: ${allowedValues.join(", ")}`,
+      };
+    }
+    return {data: value};
+  };
 }
 
 export const inferredFilters: Filters = {};
 
+/**
+ * Generates inferred filters.
+ * @param {any} propSchema The property schema.
+ * @return {FilterFunction | undefined} The filter function.
+ */
 export function generateInferredFilters(propSchema: any) {
   let filter: FilterFunction | undefined;
-    const keywordFilterMap: { [key: string]: () => any } = {
-        'email': createEmailFilter,
-        'e-mail': createEmailFilter,
-        'mail': createEmailFilter,
-        'phone': createPhoneNumberFilter,
-        'telephone': createPhoneNumberFilter,
-        'mobile': createPhoneNumberFilter,
-        'name': createNameFilter,
-        'fullname': createNameFilter,
-        'full name': createNameFilter,
-        'location': createGPSCoordinatesFilter,
-        'coordinates': createGPSCoordinatesFilter,
-        'geo': createGPSCoordinatesFilter,
-        'gps': createGPSCoordinatesFilter,
-    };
-    const contextPatterns = [
-        { pattern: /\bemail\b|\be-mail\b|\bmail\b/i, filterFunc: createEmailFilter },
-        { pattern: /\bphone\b|\btelephone\b|\bmobile\b/i, filterFunc: createPhoneNumberFilter },
-        { pattern: /\bname\b|\bfullname\b|\bfull name\b/i, filterFunc: createNameFilter },
-        { pattern: /\blocation\b|\bcoordinates\b|\bgeo\b|\bgps\b/i, filterFunc: createGPSCoordinatesFilter },
-    ];
-    const description = (propSchema.description || '').toLowerCase();    
-    for (const keyword in keywordFilterMap) {
-        if (description.includes(keyword)) {
-          filter = keywordFilterMap[keyword]();
-          break;
-        }
+  const keywordFilterMap: { [key: string]: () => any } = {
+    "email": createEmailFilter,
+    "e-mail": createEmailFilter,
+    "mail": createEmailFilter,
+    "phone": createPhoneNumberFilter,
+    "telephone": createPhoneNumberFilter,
+    "mobile": createPhoneNumberFilter,
+    "name": createNameFilter,
+    "fullname": createNameFilter,
+    "full name": createNameFilter,
+    "location": createGPSCoordinatesFilter,
+    "coordinates": createGPSCoordinatesFilter,
+    "geo": createGPSCoordinatesFilter,
+    "gps": createGPSCoordinatesFilter,
+  };
+  const contextPatterns = [
+    {pattern: /\bemail\b|\be-mail\b|\bmail\b/i, filterFunc: createEmailFilter},
+    {
+      pattern: /\bphone\b|\btelephone\b|\bmobile\b/i,
+      filterFunc: createPhoneNumberFilter,
+    },
+    {
+      pattern: /\bname\b|\bfullname\b|\bfull name\b/i,
+      filterFunc: createNameFilter,
+    },
+    {
+      pattern: /\blocation\b|\bcoordinates\b|\bgeo\b|\bgps\b/i,
+      filterFunc: createGPSCoordinatesFilter,
+    },
+  ];
+  const description = (propSchema.description || "").toLowerCase();
+  for (const keyword in keywordFilterMap) {
+    if (Object.prototype.hasOwnProperty.call(keywordFilterMap, keyword)) {
+      if (description.includes(keyword)) {
+        filter = keywordFilterMap[keyword]();
+        break;
+      }
     }
+  }
   if (!filter) {
     if (propSchema.enum) {
-      // If enum exists, create an enum filter
       filter = createEnumFilter(propSchema.enum);
     } else {
-      // Default filter behavior based on property type
       switch (propSchema.type) {
-      case 'string':
+      case "string":
         filter = createStringFilter(propSchema.format);
         break;
-      case 'integer':
-      case 'number':
+      case "integer":
+      case "number":
         filter = createNumberFilter(propSchema.type);
         break;
-      case 'boolean':
+      case "boolean":
         filter = createBooleanFilter();
         break;
-      case 'array':
+      case "array":
         if (propSchema.items) {
-          filter = createArrayFilter(createStringFilter(propSchema.items.type)); // Example
+          filter = createArrayFilter(createStringFilter(propSchema.items.type));
         }
         break;
-        // Add more cases as needed
       }
     }
   }
@@ -620,85 +380,121 @@ export default inferredFilters;
 
 -----------------------------
 Found file: functions/src/insert.ts
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
-import { Bucket, Storage, GetSignedUrlConfig } from '@google-cloud/storage'; 
-import { inferredFilters, FilterResult, generateInferredFilters } from './inferred-filters';
-import { v4 as uuidv4 } from 'uuid';
+import * as functions from "firebase-functions";
+// import * as admin from "firebase-admin"; // Use shared instance
+import {db, admin} from "./firebaseInit";
+import {Bucket, Storage, GetSignedUrlConfig} from "@google-cloud/storage";
+import {
+  inferredFilters,
+  FilterResult,
+  generateInferredFilters,
+} from "./inferred-filters";
+import {v4 as uuidv4} from "uuid";
+import {startTrace, log, LogLevel} from "./logging";
 
-admin.initializeApp();
-const db = admin.firestore();
+// admin.initializeApp(); // Removed to prevent conflict
+// const db = admin.firestore(); // Use imported db
 const storage = new Storage();
-const parkedStatus = 'Parked';
-const statusNullUser = ["Parked","Departure", "Arrival"];
+const parkedStatus = "Parked";
+const statusNullUser = ["Parked", "Departure", "Arrival"];
 
 export interface OpenAPISpecification {
     components: {
-	schemas: {
-	    [key: string]: Schema;
-	};
+        schemas: {
+            [key: string]: Schema;
+        };
     };
 }
 
-let OpenAPISpec: OpenAPISpecification | null = null;
+let openApiSpec: OpenAPISpecification | null = null;
 
 const bucketName = "photos-knex-client24";
+/**
+ * @param {number} length The length of the string to generate.
+ * @return {string} The generated string.
+ */
 function generateRandomString(length: number): string {
   return Math.random().toString(36).substring(2, 2 + length);
 }
 
-export async function uploadBlob(base64Data: string): Promise<string | ErrorData> {
+/**
+ * @param {string} base64Data The base64 encoded data to upload.
+ * @return {Promise<string | ErrorData>} The name of the uploaded file or an error.
+ */
+export async function uploadBlob(
+  base64Data: string
+): Promise<string | ErrorData> {
+  const trace = startTrace("uploadBlob");
   try {
-    const storage = new Storage(); 
+    const storage = new Storage();
     const bucket: Bucket = storage.bucket(bucketName);
     const destFileName = generateRandomString(16);
     const file = bucket.file(destFileName);
-    const blob = Buffer.from(base64Data, 'base64');
+    const blob = Buffer.from(base64Data, "base64");
+    trace.push(`Uploading file ${destFileName} to bucket ${bucketName}`);
     await file.save(blob);
-    // console.log(`${destFileName} uploaded to ${bucketName}`);
+    trace.push("File uploaded successfully");
     const options: GetSignedUrlConfig = {
-      action: 'read',
+      action: "read",
       expires: Date.now() + 1000 * 60 * 60, // 1 hour
     };
-    const [signedUrl] = await file.getSignedUrl(options);
+    await file.getSignedUrl(options);
     return destFileName;
   } catch (error) {
-    console.error('Error uploading blob:', error);
-    throw { error: (error as Error).message };
+    log(LogLevel.ERROR, "Error uploading blob:", error, {trace: trace.getStack()});
+    throw new Error((error as Error).message);
   }
 }
 
-export async function downloadBlob(fileName: string): Promise<string | ErrorData> {
+/**
+ * @param {string} fileName The name of the file to download.
+ * @return {Promise<string | ErrorData>} The base64 encoded data or an error.
+ */
+export async function downloadBlob(
+  fileName: string
+): Promise<string | ErrorData> {
+  const trace = startTrace("downloadBlob");
   try {
     const storage = new Storage();
     const bucket = storage.bucket(bucketName);
     const file = bucket.file(fileName);
+    trace.push(`Downloading file ${fileName} from bucket ${bucketName}`);
     const options: GetSignedUrlConfig = {
-      action: 'read',
+      action: "read",
       expires: Date.now() + 1000 * 60 * 60, // 1 hour
-    };    
+    };
     const [signedUrl] = await file.getSignedUrl(options);
     const response = await fetch(signedUrl);
     const blobBuffer = await response.arrayBuffer();
-    const base64Data = Buffer.from(blobBuffer).toString('base64');
+    const base64Data = Buffer.from(blobBuffer).toString("base64");
+    trace.push("File downloaded successfully");
     return base64Data;
   } catch (error) {
-    console.error('Error downloading blob:', error);
-    return { error: (error as Error).message };
+    log(LogLevel.ERROR, "Error downloading blob:", error, {trace: trace.getStack()});
+    return {error: (error as Error).message};
   }
 }
 
+/**
+ * Loads the OpenAPI spec from GCS.
+ */
 export async function loadOpenAPISpec(): Promise<void> {
-  if (!OpenAPISpec) {
-    const bucketName = 'knex-client24.appspot.com';
-    const fileName = 'openapi.json';
+  const trace = startTrace("loadOpenAPISpec");
+  if (!openApiSpec) {
+    const bucketName = "knex-client24.appspot.com";
+    const fileName = "openapi.json";
 
     try {
-      const [fileContents] = await storage.bucket(bucketName).file(fileName).download();
-      OpenAPISpec = JSON.parse(fileContents.toString('utf-8')) as OpenAPISpecification;
+      trace.push(`Loading OpenAPI spec from gs://${bucketName}/${fileName}`);
+      const [fileContents] =
+        await storage.bucket(bucketName).file(fileName).download();
+      openApiSpec = JSON.parse(
+        fileContents.toString("utf-8")
+      ) as OpenAPISpecification;
+      trace.push("OpenAPI spec loaded successfully");
     } catch (error) {
-      console.error('Error loading OpenAPI spec:', error);
-      throw new Error('Failed to load OpenAPI specification');
+      log(LogLevel.ERROR, "Error loading OpenAPI spec:", error, {trace: trace.getStack()});
+      throw new Error("Failed to load OpenAPI specification");
     }
   }
 }
@@ -719,7 +515,11 @@ export interface ErrorData {
   error: string;
 }
 
-export function isError(testObject: any): testObject is ErrorData  {
+/**
+ * @param {any} testObject The object to test.
+ * @return {boolean} Whether the object is an error.
+ */
+export function isError(testObject: any): testObject is ErrorData {
   return testObject.error !== undefined;
 }
 
@@ -731,72 +531,97 @@ type Schema = {
   "x-description-i18n": { en: string; es: string; };
 };
 
+/**
+ * @param {string} name The name of the schema.
+ * @return {boolean} Whether the schema is valid.
+ */
 function isValidSchemaName(name: string): name is string {
-  return OpenAPISpec !== null && name in OpenAPISpec.components.schemas;
+  return openApiSpec !== null && name in openApiSpec.components.schemas;
 }
 
+/**
+ * @param {string} schemaName The name of the schema.
+ * @return {string[]} The required fields.
+ */
 function getRequiredFields(schemaName: string): string[] {
-  if (OpenAPISpec && isValidSchemaName(schemaName)) {
-    const schema = OpenAPISpec.components.schemas[schemaName];
+  if (openApiSpec && isValidSchemaName(schemaName)) {
+    const schema = openApiSpec.components.schemas[schemaName];
     return schema.required || [];
   }
   return [];
 }
 
+/**
+ * @param {string} modelName The name of the model.
+ * @return {Schema} The model schema.
+ */
 export function selectModel(modelName: string): Schema {
-  if (OpenAPISpec && isValidSchemaName(modelName)) {
-    return OpenAPISpec.components.schemas[modelName];
+  if (openApiSpec && isValidSchemaName(modelName)) {
+    return openApiSpec.components.schemas[modelName];
   }
   throw new Error(`Invalid model name: ${modelName}`);
 }
 
 /**
- * Returns the enum values for a given property of a model, if the property has an enum.
- * 
- * @param modelName - The name of the model.
- * @param propertyName - The name of the property to fetch the enum for.
- * @returns {string[] | undefined} - The enum values for the property, or undefined if no enum exists.
+ * Returns the enum values for a given property of a model.
+ * @param {string} modelName The name of the model.
+ * @param {string} propertyName The name of the property.
+ * @return {string[] | undefined} The enum values.
  */
-export function getEnumForProperty(modelName: string, propertyName: string): string[] | undefined {
-  // Retrieve the schema for the given model
-  const schema = selectModel(modelName);  // selectModel already exists to get model schema
+export function getEnumForProperty(
+  modelName: string,
+  propertyName: string
+): string[] | undefined {
+  const trace = startTrace("getEnumForProperty");
+  const schema = selectModel(modelName);
 
-  // Check if the schema and property exist
   if (!schema || !schema.properties || !schema.properties[propertyName]) {
-    console.error(`Model or property not found: ${modelName}.${propertyName}`);
+    log(LogLevel.ERROR, `Model or property not found: ${modelName}.${propertyName}`, {trace: trace.getStack()});
     return undefined;
   }
 
   const propertySchema = schema.properties[propertyName];
 
-  // Check if the property has an enum and return it
   if (propertySchema.enum) {
+    trace.push("Enum found", {enum: propertySchema.enum});
     return propertySchema.enum;
   } else {
-    // console.log(`No enum found for property: ${propertyName}`);
+    trace.push("Enum not found");
     return undefined;
   }
 }
 
+/**
+ * @param {any} userData The user data to check.
+ * @return {Promise<any>} The user data if valid.
+ */
 export async function checkUserType(userData: any) {
+  const trace = startTrace("checkUserType");
   try {
     await loadOpenAPISpec();
-    const userAttendantModel = selectModel('UserAttendant');
-    const requiredFields = userAttendantModel.required || [];
-    const missingFields = requiredFields.filter(field => !(field in userData));
-    console.log({missingFields});
+    const userAttendantModel = selectModel("UserAttendant");
+    const requiredFields = getRequiredFields("UserAttendant");
+    trace.push("Checking for missing fields", {requiredFields});
+    const missingFields = requiredFields.filter((field) => !(field in userData));
+    log(LogLevel.DEBUG, "", {missingFields, traceId: trace.traceId});
     if (missingFields.length > 0) {
-      throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+      throw new Error(`Missing required fields: ${missingFields.join(", ")}`);
     }
     for (const field in userData) {
-      console.log({field});
-      if (!(field in userAttendantModel.properties)) {
-	throw new Error(`Invalid field: ${field}`);
+      if (Object.prototype.hasOwnProperty.call(userData, field)) {
+        log(LogLevel.DEBUG, "", {field, traceId: trace.traceId});
+        if (!(field in userAttendantModel.properties)) {
+          throw new Error(`Invalid field: ${field}`);
+        }
       }
     }
+    trace.push("User data is valid");
     return userData;
-  } catch(UserDataError) {
-    throw new Error(`Error Cheking User Data Structure ${JSON.stringify(UserDataError)}`);
+  } catch (UserDataError) {
+    log(LogLevel.ERROR, "Error Cheking User Data Structure", UserDataError, {trace: trace.getStack()});
+    throw new Error(
+      `Error Cheking User Data Structure ${JSON.stringify(UserDataError)}`
+    );
   }
 }
 
@@ -805,120 +630,171 @@ export interface DocumentData {
   [key: string]: any;
 }
 
-
-export async function  getTickets(status: string, user_attendant: string | null) {
+/**
+ * @param {string} status The status of the tickets to get.
+ * @param {string | null} userAttendant The user attendant to get tickets for.
+ * @return {Promise<any>} The tickets.
+ */
+export async function getTickets(
+  status: string,
+  userAttendant: string | null
+) {
+  const trace = startTrace("getTickets");
   let ticketData = null;
-  console.log(statusNullUser.includes(status), {status});
-  if(statusNullUser.includes(status)) {
-    const ticketDataResponse: DocumentData[] | ErrorData = await searchData('Ticket', { status });
-    if(isError(ticketDataResponse)) {
-      return {"error": JSON.stringify(ticketDataResponse)};
+  log(LogLevel.DEBUG, "", {statusNullUser: statusNullUser.includes(status), status, traceId: trace.traceId});
+  if (statusNullUser.includes(status)) {
+    trace.push("Searching for tickets with status", {status});
+    const ticketDataResponse: DocumentData[] | ErrorData =
+      await searchData("Ticket", {status});
+    if (isError(ticketDataResponse)) {
+      log(LogLevel.ERROR, "Error searching for tickets", ticketDataResponse, {trace: trace.getStack()});
+      return {error: JSON.stringify(ticketDataResponse)};
     } else {
-      ticketData = <DocumentData[]> ticketDataResponse;
+      ticketData = ticketDataResponse as DocumentData[];
     }
   } else {
-    const ticketDataResponse: DocumentData[] | ErrorData = await searchData('Ticket', { status, 'user_attendant.id' : user_attendant });
-    if(isError(ticketDataResponse)) {
-      return {"error": JSON.stringify(ticketDataResponse)};
+    trace.push("Searching for tickets with status and user attendant", {status, userAttendant});
+    const ticketDataResponse: DocumentData[] | ErrorData =
+      await searchData("Ticket", {status, "user_attendant.id": userAttendant});
+    if (isError(ticketDataResponse)) {
+      log(LogLevel.ERROR, "Error searching for tickets", ticketDataResponse, {trace: trace.getStack()});
+      return {error: JSON.stringify(ticketDataResponse)};
     } else {
-      ticketData = <DocumentData[]> ticketDataResponse;
+      ticketData = ticketDataResponse as DocumentData[];
     }
   }
   if (ticketData.length === 0) {
-    return  ticketData;
+    trace.push("No tickets found");
+    return ticketData;
   } else {
+    trace.push(`Found ${ticketData.length} tickets, enriching data`);
     ticketData.map(async (ticketElement)=>{
-      const LocationResponse: DocumentData[] | ErrorData = await searchData('Location', { id: ticketElement.location.id });
-      if(isError(LocationResponse)) {
-	return {"error": JSON.stringify(LocationResponse)};
+      const locationResponse: DocumentData[] | ErrorData =
+        await searchData("Location", {id: ticketElement.location.id});
+      if (isError(locationResponse)) {
+        log(LogLevel.ERROR, "Error searching for location", locationResponse, {trace: trace.getStack()});
+        return {error: JSON.stringify(locationResponse)};
       } else {
-	const Location = <DocumentData[]> LocationResponse;
+        const location = locationResponse as DocumentData[];
 
-	if (Location.length > 0) {
-	  ticketElement.location = Location;
-	} else {
-	  ticketElement.location = "";
-	}
-	const user_attendantResponse: DocumentData[] | ErrorData  =  await searchData('UserAttendant', { id: ticketElement.user_attendant.id });
-	if(isError(user_attendantResponse)) {
-	  return {"error": JSON.stringify(user_attendantResponse)};
-	} else {
-	  const user_clientResponse: DocumentData[] | ErrorData  =  await searchData('UserClient', { id: ticketElement.user_client.id });
-	  if(isError(user_clientResponse)) {
-	    return {"error": JSON.stringify(user_clientResponse)};
-	  } else {
-	    const user_attendant = <DocumentData[]> user_attendantResponse;
-	    const user_client = <DocumentData[]> user_clientResponse;
-	    if (user_attendant.length > 0) {
-	      ticketElement.user_attendant = user_attendant;
-	      ticketElement.user_client = user_client;
-	      const updatedData = {
-		  ...ticketElement[0],
-		status: status
-	      }	
-	    } else {
-	      ticketElement.location = "";
-	    }
-	  }
-	  return ticketElement;
-	}
+        if (location.length > 0) {
+          ticketElement.location = location;
+        } else {
+          ticketElement.location = "";
+        }
+        const userAttendantResponse: DocumentData[] | ErrorData =
+          await searchData("UserAttendant", {id: ticketElement.user_attendant.id});
+        if (isError(userAttendantResponse)) {
+          log(LogLevel.ERROR, "Error searching for user attendant", userAttendantResponse, {trace: trace.getStack()});
+          return {error: JSON.stringify(userAttendantResponse)};
+        } else {
+          const userClientResponse: DocumentData[] | ErrorData =
+            await searchData("UserClient", {id: ticketElement.user_client.id});
+          if (isError(userClientResponse)) {
+            log(LogLevel.ERROR, "Error searching for user client", userClientResponse, {trace: trace.getStack()});
+            return {error: JSON.stringify(userClientResponse)};
+          } else {
+            const userAttendant =
+              userAttendantResponse as DocumentData[];
+            const userClient =
+              userClientResponse as DocumentData[];
+            if (userAttendant.length > 0) {
+              ticketElement.user_attendant = userAttendant;
+              ticketElement.user_client = userClient;
+              const updatedData = {
+                ...ticketElement[0],
+                status: status,
+              };
+              log(LogLevel.DEBUG, "Enriched ticket data", {updatedData, traceId: trace.traceId});
+            } else {
+              ticketElement.location = "";
+            }
+          }
+          return ticketElement;
+        }
       }
     });
     return ticketData;
   }
 }
 
-export async function  getLatestTicket(user_client_email: string) {
-      const userClientResponse: DocumentData[] | ErrorData = await searchData('UserClient', { email: user_client_email });
-	  if(isError(userClientResponse)) {
-		  return {"error": JSON.stringify(userClientResponse)};
-		} else {
-			const UserClient = (<DocumentData[]> userClientResponse)[0];
-			if (UserClient.length === 0) {
-				return  {"error": "Client not Found"};
-			} else {
-				const ticketDataResponse: DocumentData[] | ErrorData = await searchData('Ticket', { status: "Arrival", 'user_client.id' : UserClient.id });
-				if(isError(ticketDataResponse)) {
-					return {"error": JSON.stringify(ticketDataResponse)};
-				} else {
-					const ticketData = <DocumentData[]> ticketDataResponse;
-					if (ticketData.length === 0) {
-						return  ticketData;
-					} else {
-						ticketData.map(async (ticketElement)=>{
-							const LocationResponse: DocumentData[] | ErrorData = await searchData('Location', { id: ticketElement.location.id });
-							if(isError(LocationResponse)) {
-								return {"error": JSON.stringify(LocationResponse)};
-							} else {
-								const Location = <DocumentData[]> LocationResponse;
-								if (Location.length > 0) {
-									ticketElement.location = Location;
-								} else {
-									ticketElement.location = "";
-								}
-								const user_attendantResponse: DocumentData[] | ErrorData  =  await searchData('UserAttendant', { id: ticketElement.user_attendant.id });
-								if(isError(user_attendantResponse)) {
-									return {"error": JSON.stringify(user_attendantResponse)};
-								} else {
-									const user_attendant = <DocumentData[]> user_attendantResponse;
-									if (user_attendant.length > 0) {
-										ticketElement.user_attendant = user_attendant;
-										const updatedData = {
-											...ticketElement[0],
-											status: status
-										}	
-									} else {
-										ticketElement.location = "";
-									}
-									return ticketElement;
-								}
-							}
-						});
-					}
-					return ticketData;
-				}
-			}
-		}
+/**
+ * @param {string} userClientEmail The email of the user client.
+ * @return {Promise<any>} The latest ticket.
+ */
+export async function getLatestTicket(userClientEmail: string) {
+  const trace = startTrace("getLatestTicket");
+  trace.push(`Searching for user client with email: ${userClientEmail}`);
+  const userClientResponse: DocumentData[] | ErrorData =
+    await searchData("UserClient", {email: userClientEmail});
+  if (isError(userClientResponse)) {
+    log(LogLevel.ERROR, "Error searching for user client", userClientResponse, {trace: trace.getStack()});
+    return {error: JSON.stringify(userClientResponse)};
+  } else {
+    const userClient = (userClientResponse as DocumentData[])[0];
+    if (userClient.length === 0) {
+      trace.push("User client not found");
+      return {error: "Client not Found"};
+    } else {
+      trace.push("User client found, searching for latest ticket", {userClient});
+      const ticketDataResponse: DocumentData[] | ErrorData =
+        await searchData(
+          "Ticket",
+          {"status": "Arrival", "user_client.id": userClient.id}
+        );
+      if (isError(ticketDataResponse)) {
+        log(LogLevel.ERROR, "Error searching for ticket", ticketDataResponse, {trace: trace.getStack()});
+        return {error: JSON.stringify(ticketDataResponse)};
+      } else {
+        const ticketData = ticketDataResponse as DocumentData[];
+        if (ticketData.length === 0) {
+          trace.push("No ticket found");
+          return ticketData;
+        } else {
+          trace.push(`Found ${ticketData.length} tickets, enriching data`);
+          ticketData.map(async (ticketElement)=>{
+            const locationResponse: DocumentData[] | ErrorData =
+              await searchData("Location", {id: ticketElement.location.id});
+            if (isError(locationResponse)) {
+              log(LogLevel.ERROR, "Error searching for location", locationResponse, {trace: trace.getStack()});
+              return {error: JSON.stringify(locationResponse)};
+            } else {
+              const location = locationResponse as DocumentData[];
+              if (location.length > 0) {
+                ticketElement.location = location;
+              } else {
+                ticketElement.location = "";
+              }
+              const userAttendantResponse: DocumentData[] | ErrorData =
+                await searchData(
+                  "UserAttendant",
+                  {id: ticketElement.user_attendant.id}
+                );
+              if (isError(userAttendantResponse)) {
+                log(LogLevel.ERROR, "Error searching for user attendant", userAttendantResponse, {trace: trace.getStack()});
+                return {error: JSON.stringify(userAttendantResponse)};
+              } else {
+                const userAttendant =
+                  userAttendantResponse as DocumentData[];
+                if (userAttendant.length > 0) {
+                  ticketElement.user_attendant = userAttendant;
+                  const updatedData = {
+                    ...ticketElement[0],
+                    status: status,
+                  };
+                  log(LogLevel.DEBUG, "Enriched ticket data", {updatedData, traceId: trace.traceId});
+                } else {
+                  ticketElement.location = "";
+                }
+                return ticketElement;
+              }
+            }
+          });
+        }
+        return ticketData;
+      }
+    }
+  }
 }
 
 interface SearchCriteria {
@@ -926,181 +802,263 @@ interface SearchCriteria {
   [key: string]: any;
 }
 
+/**
+ * @param {string} modelName The name of the model to search.
+ * @param {SearchCriteria | string} searchCriteria The criteria to search by.
+ * @return {Promise<DocumentData[] | { error: string }>} The search results.
+ */
 export async function searchData(
-modelName: string,
-searchCriteria: SearchCriteria | string
+  modelName: string,
+  searchCriteria: SearchCriteria | string
 ): Promise<DocumentData[] | { error: string }> {
-try {
-	if (typeof searchCriteria === "string") {
-		try {
-			searchCriteria = JSON.parse(searchCriteria) as SearchCriteria;
-		} catch (parseError) {
-			console.error("Failed to parse searchCriteria:", parseError);
-			return { error: "Invalid searchCriteria format. Expected a JSON string or object." };
-		}
-	}
-	console.log("Search Criteria:", searchCriteria);
-	let query: admin.firestore.Query = admin.firestore().collection(modelName);
-	let docFetchedById: DocumentData | null = null;
-	if (searchCriteria.id) {
-		const docRef = admin.firestore().collection("/"+modelName).doc(searchCriteria.id);
-		const doc = await docRef.get();
-		if (doc.exists) {
-			docFetchedById = { id: doc.id, ...doc.data() };
-			if (Object.keys(searchCriteria).length === 1) {
-				return [docFetchedById];
-			}
-		} else {
-			return [];
-		}
-	}
-	for (const field of Object.keys(searchCriteria)) {
-		if (field !== "id") {
-			const value = typeof searchCriteria[field] === "string" ? searchCriteria[field].toLowerCase().trim() : searchCriteria[field];
-			query = query.where(field, "==", value);
-		}
-	}
-	console.log("Final Query:", query);
-	if (docFetchedById && Object.keys(searchCriteria).length > 1) {
-		for (const field of Object.keys(searchCriteria)) {
-			if (field !== "id") {
-				const docValue = typeof docFetchedById[field] === "string" ? docFetchedById[field].toLowerCase().trim() : docFetchedById[field];
-				const searchValue = typeof searchCriteria[field] === "string" ? searchCriteria[field].toLowerCase().trim() : searchCriteria[field];
-				if (docValue !== searchValue) {
-					return []; // Document does not match criteria
-				}
-			}
-		}
-		return [docFetchedById];
-	}
-	const snapshot = await query.get();
-	const results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-	console.log("Query Results:", results);
-	return results;
-	} catch (error: any) {
-		console.error("Error searching data:", error);
-		if (error.message.includes("index")) {
-			return { error: "The query requires a Firestore index. Please create the required index in the Firebase console.",};
-		}
-		return { error: error.message };
-	}
+  const trace = startTrace(`searchData: ${modelName}`);
+  try {
+    if (typeof searchCriteria === "string") {
+      try {
+        searchCriteria = JSON.parse(searchCriteria) as SearchCriteria;
+      } catch (parseError) {
+        log(LogLevel.ERROR, "Failed to parse searchCriteria:", parseError, {trace: trace.getStack()});
+        return {
+          error: "Invalid searchCriteria format. " +
+            "Expected a JSON string or object.",
+        };
+      }
+    }
+    log(LogLevel.DEBUG, "Search Criteria:", {searchCriteria, traceId: trace.traceId});
+    let query: admin.firestore.Query = admin.firestore().collection(modelName);
+    let docFetchedById: DocumentData | null = null;
+    if (searchCriteria.id) {
+      trace.push(`Fetching document by ID: ${searchCriteria.id}`);
+      const docRef = admin.firestore().collection("/"+modelName)
+        .doc(searchCriteria.id);
+      const doc = await docRef.get();
+      if (doc.exists) {
+        docFetchedById = {id: doc.id, ...doc.data()};
+        if (Object.keys(searchCriteria).length === 1) {
+          trace.push("Document found by ID, returning", {doc: docFetchedById});
+          return [docFetchedById];
+        }
+      } else {
+        trace.push("Document with specified ID not found");
+        return [];
+      }
+    }
+    for (const field of Object.keys(searchCriteria)) {
+      if (field !== "id") {
+        const value =
+          typeof searchCriteria[field] === "string" ?
+            searchCriteria[field].toLowerCase().trim() :
+            searchCriteria[field];
+        query = query.where(field, "==", value);
+      }
+    }
+    log(LogLevel.DEBUG, "Final Query:", {query: (query as any)._query, traceId: trace.traceId});
+    if (docFetchedById && Object.keys(searchCriteria).length > 1) {
+      trace.push("Validating additional criteria for document fetched by ID");
+      for (const field of Object.keys(searchCriteria)) {
+        if (field !== "id") {
+          const docValue =
+            typeof docFetchedById[field] === "string" ?
+              docFetchedById[field].toLowerCase().trim() :
+              docFetchedById[field];
+          const searchValue =
+            typeof searchCriteria[field] === "string" ?
+              searchCriteria[field].toLowerCase().trim() :
+              searchCriteria[field];
+          if (docValue !== searchValue) {
+            trace.push("Document does not match additional criteria", {field, docValue, searchValue});
+            return []; // Document does not match criteria
+          }
+        }
+      }
+      trace.push("Document matches all criteria", {doc: docFetchedById});
+      return [docFetchedById];
+    }
+    const snapshot = await query.get();
+    const results = snapshot.docs.map((doc) => ({id: doc.id, ...doc.data()}));
+    log(LogLevel.DEBUG, "Query Results:", {results, traceId: trace.traceId});
+    return results;
+  } catch (error: any) {
+    log(LogLevel.ERROR, "Error searching data:", error, {trace: trace.getStack()});
+    if (error.message.includes("index")) {
+      return {
+        error: "The query requires a Firestore index. " +
+          "Please create the required index in the Firebase console.",
+      };
+    }
+    return {error: error.message};
+  }
 }
 
-export async function insertData(modelName: string, data: any): Promise<InsertedData | ErrorData> {
+/**
+ * @param {string} modelName The name of the model to insert data into.
+ * @param {any} data The data to insert.
+ * @return {Promise<InsertedData | ErrorData>} The inserted data or an error.
+ */
+export async function insertData(
+  modelName: string,
+  data: any
+): Promise<InsertedData | ErrorData> {
+  const trace = startTrace(`insertData: ${modelName}`);
   try {
     await loadOpenAPISpec();
     const model = selectModel(modelName);
-    await generateInferredFilters(model);  // Pass only the model schema
-    const status: Status = { status: 'VALID', result: '', message: '' };
+    await generateInferredFilters(model); // Pass only the model schema
+    const status: Status = {status: "VALID", result: "", message: ""};
     const docRefs: { [key: string]: admin.firestore.DocumentReference } = {};
     const schemaFilter = inferredFilters[modelName];
     if (schemaFilter) {
-
+      trace.push("Applying schema filter");
       const result = schemaFilter(data) as FilterResult;
       if (result.error) {
-	status.status = 'Invalid Data';
-	status.message = result.error;
-	return { error: result.error };
+        status.status = "Invalid Data";
+        status.message = result.error;
+        log(LogLevel.WARN, "Invalid data for insertion", {error: result.error, traceId: trace.traceId});
+        return {error: result.error};
       }
     }
+    trace.push("Inserting data into Firestore", {data});
     const docRef = await db.collection(modelName).add(data);
     docRefs[modelName] = docRef;
-    // console.log(`Document written with ID: ${docRef.id}`);
-    return { data, status, docRefs };
+    trace.push(`Document written with ID: ${docRef.id}`);
+    return {data, status, docRefs};
   } catch (e: any) {
-    console.error("Error adding document: ", e);
-    return { error: `Error adding document to ${modelName}: ${e}` };
+    log(LogLevel.ERROR, "Error adding document: ", e, {trace: trace.getStack()});
+    return {error: `Error adding document to ${modelName}: ${e}`};
   }
 }
 
-export async function updateData(modelName: string, data: any): Promise<InsertedData | ErrorData> {
+/**
+ * @param {string} modelName The name of the model to update.
+ * @param {any} data The data to update.
+ * @return {Promise<InsertedData | ErrorData>} The updated data or an error.
+ */
+export async function updateData(
+  modelName: string,
+  data: any
+): Promise<InsertedData | ErrorData> {
+  const trace = startTrace(`updateData: ${modelName}`);
   await loadOpenAPISpec();
   const model = selectModel(modelName);
   await generateInferredFilters(model);
-  const status: Status = { status: 'VALID', result: '', message: '' };
+  const status: Status = {status: "VALID", result: "", message: ""};
   if (!data.id) {
-    return { error: "Missing 'id' field for the update operation" };
+    log(LogLevel.ERROR, "Missing 'id' field for the update operation", {trace: trace.getStack()});
+    return {error: "Missing 'id' field for the update operation"};
   }
   const docRef = db.collection(modelName).doc(data.id);
   try {
-    await docRef.set(data, { merge: true });
-    status.result = 'Document updated successfully';
+    trace.push(`Updating document with ID: ${data.id}`, {data});
+    await docRef.set(data, {merge: true});
+    status.result = "Document updated successfully";
     status.message = `Document with ID ${data.id} was updated.`;
+    trace.push("Document updated successfully");
     return {
       data,
       status,
-      docRefs: { [data.id]: docRef }
+      docRefs: {[data.id]: docRef},
     };
   } catch (errorUpdating) {
     const errorUpdatingString=JSON.stringify(errorUpdating);
-    console.error('Error updating document:', errorUpdating);
-    return { error: 'Failed to update the document ' + errorUpdating } ;
+    log(LogLevel.DEBUG, errorUpdatingString, {traceId: trace.traceId});
+    log(LogLevel.ERROR, "Error updating document:", errorUpdating, {trace: trace.getStack()});
+    return {error: "Failed to update the document " + errorUpdating};
   }
 }
 
-
 export const insertDataFunction = functions.https.onRequest(async (req, res) => {
+  const trace = startTrace("insertDataFunction");
   try {
     await loadOpenAPISpec();
-    const { modelName, data } = req.body;
-    await generateInferredFilters(modelName);  // Pass only the model schema
+    const {modelName, data} = req.body;
+    trace.push("Request received", {modelName, data});
+    await generateInferredFilters(modelName); // Pass only the model schema
     if (!modelName || !data) {
-      res.status(400).json({ error: "modelName and data are required in the request body" });
+      log(LogLevel.WARN, "Missing modelName or data in request body", {traceId: trace.traceId});
+      res.status(400).json(
+        {error: "modelName and data are required in the request body"}
+      );
       return;
     }
-    
+
     const result = await insertData(modelName, data);
     if (isError(result)) {
-      res.status(400).json({ error: result.error });
+      log(LogLevel.ERROR, "Error inserting data", result, {trace: trace.getStack()});
+      res.status(400).json({error: result.error});
     } else {
+      trace.push("Data inserted successfully");
       res.status(200).json({
-        message: 'Data inserted successfully',
-        result: result
+        message: "Data inserted successfully",
+        result: result,
       });
     }
   } catch (error) {
-    console.error("Error in insertDataFunction: ", error);
-    res.status(500).json({ error: "Internal server error" });
+    log(LogLevel.ERROR, "Error in insertDataFunction: ", error, {trace: trace.getStack()});
+    res.status(500).json({error: "Internal server error"});
   }
 });
 
 export const searchDataFunction = functions.https.onRequest(async (req, res) => {
+  const trace = startTrace("searchDataFunction");
   try {
     await loadOpenAPISpec();
-    const { modelName, searchCriteria } = req.body;
-    await generateInferredFilters(modelName);  // Pass only the model schema
+    const {modelName, searchCriteria} = req.body;
+    trace.push("Request received", {modelName, searchCriteria});
+    await generateInferredFilters(modelName); // Pass only the model schema
     if (!modelName || !searchCriteria) {
-      res.status(400).json({ error: "modelName and searchCriteria are required in the request body" });
+      log(LogLevel.WARN, "Missing modelName or searchCriteria in request body", {traceId: trace.traceId});
+      res.status(400).json(
+        {error: "modelName and searchCriteria are required in the request body"}
+      );
       return;
-    }        
+    }
     const result = await searchData(modelName, searchCriteria);
+    trace.push("Search completed successfully");
     res.status(200).json({
-      message: 'Search completed successfully',
-      result: result
+      message: "Search completed successfully",
+      result: result,
     });
   } catch (error) {
-    console.error("Error in searchDataFunction: ", error);
-    res.status(500).json({ error: "Internal server error" });
+    log(LogLevel.ERROR, "Error in searchDataFunction: ", error, {trace: trace.getStack()});
+    res.status(500).json({error: "Internal server error"});
   }
 });
 
-export async function setParked(id: string, image: string, parkingSpace: string, lockerSpace: string) {
-  let errors = "";
+/**
+ * @param {string} id The id of the ticket.
+ * @param {string} image The image to upload.
+ * @param {string} parkingSpace The parking space.
+ * @param {string} lockerSpace The locker space.
+ * @return {Promise<any>} The result of the update.
+ */
+export async function setParked(
+  id: string,
+  image: string,
+  parkingSpace: string,
+  lockerSpace: string
+) {
+  const trace = startTrace("setParked");
+  const errors = "";
   try {
     let uploadImage = {};
     try {
+      trace.push("Uploading image");
       uploadImage = image; // uploadBlob(image);
-      errors += "<" + JSON.stringify(uploadImage) + ">";
+      log(LogLevel.DEBUG, "Image uploaded", {uploadImage, traceId: trace.traceId});
     } catch (erroruploading) {
-      errors += "<" + JSON.stringify(erroruploading) + ">";
+      log(LogLevel.ERROR, "Error uploading image", erroruploading, {trace: trace.getStack()});
     }
 
-    const ticketData = await searchData('Ticket', { id: id });
+    trace.push(`Searching for ticket with ID: ${id}`);
+    const ticketData = await searchData("Ticket", {id: id});
     if (isError(ticketData)) {
+      log(LogLevel.ERROR, "Error searching for ticket", ticketData, {trace: trace.getStack()});
       return ticketData; // Handle the error
     } else if (ticketData.length === 0) {
-      return { error: `Ticket ${id} not found` };
+      trace.push("Ticket not found");
+      return {error: `Ticket ${id} not found`};
     } else {
+      trace.push("Ticket found, updating status to Parked");
       const updatedData = {
         ...ticketData[0],
         uploadImage,
@@ -1108,81 +1066,123 @@ export async function setParked(id: string, image: string, parkingSpace: string,
         lockerSpace,
         status: parkedStatus,
       };
-      return await updateData('Ticket', updatedData);
+      return await updateData("Ticket", updatedData);
     }
   } catch (errorsetparked) {
-    return { error: errors + " " + errorsetparked };
+    log(LogLevel.ERROR, "Error in setParked", errorsetparked, {trace: trace.getStack()});
+    return {error: errors + " " + errorsetparked};
   }
 }
 
-export async function associatePinToTicket(pin: string, ticketId: string): Promise<any> {
+/**
+ * @param {string} pin The pin to associate.
+ * @param {string} ticketId The id of the ticket.
+ * @return {Promise<any>} The result of the association.
+ */
+export async function associatePinToTicket(
+  pin: string,
+  ticketId: string
+): Promise<any> {
+  const trace = startTrace("associatePinToTicket");
   try {
-	  const pinDataResponse: DocumentData[] | ErrorData = await searchData('PIN', `{"pin": "${pin}"}`);
-	  if(isError(pinDataResponse)) {
-		  return {"error": JSON.stringify(pinDataResponse)};
-		} else {
-			const pinRecord  = <DocumentData[]> pinDataResponse;
-			if (!pinRecord || pinRecord.length === 0) {
-				return { error: 'Pin not found' };
-			}
-			if (pinRecord[0].role === 'client') {
-			try {
-				const ticketDataResponse: DocumentData[] | ErrorData = await searchData('Ticket', `{"id": "${ticketId}"}`);
-				if(isError(ticketDataResponse)) {
-					return {"error": JSON.stringify(ticketDataResponse)};
-				} else {
-					const ticketData = <DocumentData[]> ticketDataResponse;
-					const userData = await searchData('UserClient', `{"id": pinRecord[0].id}`);
-					if(!ticketData || ticketData.length === 0) {
-						return { error: `Ticket with id ${ticketId} not found`}
-					}
-					const updatedData = {
-						...ticketData[0],
-						user_client: userData,
-					};
-					return await updateData('Ticket', updatedData);
-				}
-			} catch (error:any) {
-				return { error: `Failed to update the ticket : ${error.toString()}`};
-			}
-		}
-		}
-		return { message: "Pin is not from a client role."}
-	} catch (error:any) {
-		return { error: `Failed to update the ticket : ${error.toString()}`};
-	}
+    trace.push(`Searching for PIN: ${pin}`);
+    const pinDataResponse: DocumentData[] | ErrorData =
+      await searchData("PIN", `{"pin": "${pin}"}`);
+    if (isError(pinDataResponse)) {
+      log(LogLevel.ERROR, "Error searching for PIN", pinDataResponse, {trace: trace.getStack()});
+      return {error: JSON.stringify(pinDataResponse)};
+    } else {
+      const pinRecord = pinDataResponse as DocumentData[];
+      if (!pinRecord || pinRecord.length === 0) {
+        trace.push("PIN not found");
+        return {error: "Pin not found"};
+      }
+      if (pinRecord[0].role === "client") {
+        trace.push("PIN belongs to a client, associating with ticket");
+        try {
+          const ticketDataResponse: DocumentData[] | ErrorData =
+            await searchData("Ticket", `{"id": "${ticketId}"}`);
+          if (isError(ticketDataResponse)) {
+            log(LogLevel.ERROR, "Error searching for ticket", ticketDataResponse, {trace: trace.getStack()});
+            return {error: JSON.stringify(ticketDataResponse)};
+          } else {
+            const ticketData = ticketDataResponse as DocumentData[];
+            const userData = await searchData(
+              "UserClient",
+              "{\"id\": pinRecord[0].id}"
+            );
+            if (!ticketData || ticketData.length === 0) {
+              trace.push("Ticket not found");
+              return {error: `Ticket with id ${ticketId} not found`};
+            }
+            const updatedData = {
+              ...ticketData[0],
+              user_client: userData,
+            };
+            trace.push("Updating ticket with user client data");
+            return await updateData("Ticket", updatedData);
+          }
+        } catch (error:any) {
+          log(LogLevel.ERROR, "Failed to update the ticket", error, {trace: trace.getStack()});
+          return {error: `Failed to update the ticket : ${error.toString()}`};
+        }
+      }
+    }
+    trace.push("PIN is not from a client role");
+    return {message: "Pin is not from a client role."};
+  } catch (error:any) {
+    log(LogLevel.ERROR, "Failed to update the ticket", error, {trace: trace.getStack()});
+    return {error: `Failed to update the ticket : ${error.toString()}`};
+  }
 }
 
+/**
+ * @return {string} The generated ticket number.
+ */
 function generateTicketNumber(): string {
   return uuidv4();
 }
 
-// Example: Fixing the error in the 'generateTicketData' function
-export async function generateTicketData(userEmail: string, site: string): Promise<any> {
+/**
+ * @param {string} userEmail The email of the user.
+ * @param {string} site The site of the ticket.
+ * @return {Promise<any>} The generated ticket data.
+ */
+export async function generateTicketData(
+  userEmail: string,
+  site: string
+): Promise<any> {
+  const trace = startTrace("generateTicketData");
   await loadOpenAPISpec();
   const now = new Date();
-  const userClient = await searchData('UserClient', { email: userEmail });
+  trace.push(`Searching for user client with email: ${userEmail}`);
+  const userClient = await searchData("UserClient", {email: userEmail});
   let userClientId = null;
 
   if (isError(userClient)) {
+    log(LogLevel.ERROR, "Error searching for user client", userClient, {trace: trace.getStack()});
     return userClient; // Handle the error
   } else if (userClient.length > 0) {
-    userClientId = { id: userClient[0].id };
+    userClientId = {id: userClient[0].id};
+    trace.push("User client found", {userClientId});
   }
 
-  const siteData = await searchData("Site", { "id": site });
+  trace.push(`Searching for site with ID: ${site}`);
+  const siteData = await searchData("Site", {id: site});
   if (isError(siteData)) {
+    log(LogLevel.ERROR, "Error searching for site", siteData, {trace: trace.getStack()});
     return siteData; // Handle the error
   }
+  trace.push("Site found", {siteData});
 
   const ticketData = {
     id: uuidv4(), // Generate unique ID
     ticket_number: generateTicketNumber(), // Generate ticket number
     user_client: userClientId, // userClient to attach ticket
-    status: 'Arrival', // Set default status
+    status: "Arrival", // Set default status
     created_at: now.toISOString(),
     updated_at: now.toISOString(),
-    arrivalPhoto: '',
+    arrivalPhoto: "",
     site: siteData[0],
     parkingSpace: {
       spaceId: 1,
@@ -1190,297 +1190,455 @@ export async function generateTicketData(userEmail: string, site: string): Promi
     },
     lockerSpace: {
       lockerId: 1,
-      contentsDescription: '',
+      contentsDescription: "",
     },
   };
+  trace.push("Generated ticket data", {ticketData});
   return ticketData;
 }
 -----------------------------
 Found file: functions/src/api.ts
-// functions/src/api.ts (API Gateway - from first prompt)
-import { IncomingMessage, ServerResponse } from 'http';
-import * as functions from 'firebase-functions';
-import { Storage } from '@google-cloud/storage';
-import { parse } from 'url';
-import cors from 'cors';
-import * as dotenv from 'dotenv';
-import axios, { AxiosResponse } from 'axios';
-import { configuredCors } from './corsConfig';
-import { verifyToken } from './userAuth';
+import { parse } from "url";
+import * as functions from "firebase-functions";
+import { Storage } from "@google-cloud/storage";
+import cors from "cors";
+import * as dotenv from "dotenv";
+import axios from "axios";
+import { verifyToken, createUser } from "./userAuth";
+import { startTrace, log, LogLevel } from "./logging";
 
 dotenv.config();
 
-const knexApiUrl = process.env.KNEX_API_URL || 'https://api.knex-app.xyz/api';
-const gcsBucketName = process.env.GCS_BUCKET_NAME || 'knex-client24.appspot.com';
+// Configuration
+const knexApiUrl = process.env.KNEX_API_URL ||
+ "https://api.knex-app.xyz/api";
+const gcsBucketName = process.env.GCS_BUCKET_NAME ||
+ "knex-client24.appspot.com";
 const knexBackendToken = process.env.KNEX_BACKEND_TOKEN;
 
-console.log({knexApiUrl,  gcsBucketName,  knexBackendToken});
-console.log(process.env.KNEX_API_URL, process.env.GCS_BUCKET_NAME, process.env.KNEX_BACKEND_TOKEN);
+// Removed "FATAL ERROR" check to allow default production URL.
+
 const corsHandler = cors({ origin: true });
 
-if (knexApiUrl === 'https://api.knex-app.xyz/api' && process.env.NODE_ENV === 'production') {
-    console.error("FATAL ERROR: KNEX_API_URL is not configured for production!");
+// --- Interfaces ---
+interface FileContent {
+  file_content: string;
 }
-if (!knexBackendToken && process.env.NODE_ENV === 'production') {
-    console.error("FATAL ERROR: KNEX_BACKEND_TOKEN is not configured for production!");
+interface ErrorResponse {
+  error: string;
 }
-
-
-interface FileContent { file_content: string; }
-interface ErrorResponse { error: string; }
-
-async function readFileContent(fileName: string): Promise<FileContent | ErrorResponse> {
-    const storage = new Storage();
-    const file = storage.bucket(gcsBucketName).file(fileName);
-    try {
-        const [exists] = await file.exists();
-        if (!exists) {
-            return { error: `File ${fileName} not found in bucket ${gcsBucketName}` };
-        }
-        const [content] = await file.download();
-        return { file_content: content.toString('utf-8') };
-    } catch (error: any) {
-        return { error: `Error reading file content: ${error.toString()}` };
-    }
-}
-
 interface KnexApiResponse<T> {
-    status?: string | number; data?: T; result?: T; tickets?: T; message?: string; pin?: string; error?: string;
+  status?: string | number;
+  data?: T;
+  result?: T;
+  tickets?: T;
+  message?: string;
+  pin?: string;
+  error?: string;
 }
 
-interface SearchDataRequest { modelName: string; searchCriteria: any; email?: string; }
-interface UpdateDataRequest { modelName: string; data: any; email?: string; }
-interface InsertDataRequest { modelName: string; insData: any; email?: string; }
-interface vehicleInfoRequest { model?: string, color?: string, plate: string }
-interface CreateTicketDataRequest { site: string, vehicleInfo: vehicleInfoRequest, email: string }
-interface CreateUserDataRequest { firstName: string, lastName: string, address: string, phoneNumber?: string, photoURL?: string, email?: string }
-interface CreateCasualUserDataRequest { phoneNumber: string, email?: string }
-interface GetTicketListRequest { status: string; email?: string; }
-interface SetTicketStatusRequest { id: string; status: string; email?: string; }
-interface SetCarLocationRequest { id: string, location: string; email?: string; }
-interface SetKeysLocationRequest { id: string, location: string; email?: string; }
-interface GetEnumRequest { modelName: string, propertyName: string; email?: string; }
-interface GenerateCarDetailsRequest { imageData: string, mimeType: string; email?: string; }
-interface GeneratePinAndTicketRequest { email: string }
-interface GetLatestTicketRequest { userclient: string; email?: string; }
+// --- Endpoints Configuration ---
 
-interface LinkUserClientByPinRequest {
-    clientPhone: string;
-    provisionalPIN: string;
-}
-
-const CASUAL_ENDPOINTS = [
-    'createCasualUser',
-    '/createCasualUser',
-    'linkUserClientToTicketByProvisionalPIN',
-    '/linkUserClientToTicketByProvisionalPIN',
-    'ticketToDepartureCasual',
-    '/ticketToDepartureCasual',
-    'getTicketByPIN',
-    '/getTicketByPIN'
+const OPENAPI_ENDPOINTS = [
+  "backfillCompanyId",
+  "confirmPayment",
+  "createAttendant",
+  "createCompanyAndUpdateProfile",
+  "createLocation",
+  "createProvisionalTicket",
+  "createTicket",
+  "createTicketForAttendant",
+  "createUser",
+  "createUserClient",
+  "generate-car-details",
+  "generatePINandticket",
+  "generateReport",
+  "get-enum",
+  "getAttendants",
+  "getAttendantsForAdmin",
+  "getAttendantsForCompany",
+  "getBusinessProfile",
+  "getCompany",
+  "getCompanyDetailsForAdmin",
+  "getLatestTicket",
+  "getLocationsForCompany",
+  "getLocationsForCompanyForAdmin",
+  "getSumTipsForAdmin",
+  "getSumTipsForAdminPerAttendant",
+  "getTicketByPIN",
+  "getTicketList",
+  "getTicketListForAdmin",
+  "getTipsForAdmin",
+  "getUser",
+  "getUserByEmail",
+  "getUserProfileByEmail",
+  "getUsersForCompany",
+  "insert",
+  "linkUserClientToTicketByProvisionalPIN",
+  "migrateData",
+  "registerAttendant",
+  "search",
+  "searchUser",
+  "setCarLocation",
+  "setKeysLocation",
+  "setTicketStatus",
+  "setTicketTip",
+  "setTicketToCancel",
+  "setTicketToProcessing",
+  "setToCancelForClient",
+  "setToDeparture",
+  "setToDepartureCasual",
+  "ticketToParked",
+  "update",
+  "updateAttendant",
+  "updateCompany",
+  "updateLocation",
+  "updateUser",
 ];
 
+const ENDPOINT_ALIASES: Record<string, string> = {
+  cancelTicket: "setTicketToCancel",
+  setTip: "setTicketTip",
+  ticketToDeparture: "setToDeparture",
+  ticketToDepartureCasual: "setToDepartureCasual",
+  createCasualUser: "createUserClient",
+  linkUserClientToProvisionalTicket: "linkUserClientToTicketByProvisionalPIN",
+  linkUserClientToTicketByProvisionalPIN:
+    "linkUserClientToTicketByProvisionalPIN",
+};
+
+const CASUAL_ENDPOINTS = [
+  "createCasualUser",
+  "linkUserClientToTicketByProvisionalPIN",
+  "linkUserClientToProvisionalTicket",
+  "ticketToDepartureCasual",
+  "setToDepartureCasual",
+  "getTicketByPIN",
+  "createProvisionalTicket",
+];
+
+// --- Helper Functions ---
+
+/**
+ * @param {string} fileName
+ * @return {Promise<FileContent | ErrorResponse>}
+ */
+async function readFileContent(
+  fileName: string,
+): Promise<FileContent | ErrorResponse> {
+  const trace = startTrace("readFileContent");
+  const storage = new Storage();
+  const file = storage.bucket(gcsBucketName).file(fileName);
+  try {
+    trace.push("Checking file existence");
+    const [exists] = await file.exists();
+    if (!exists) {
+      trace.push("File does not exist");
+      return { error: `File ${fileName} not found in bucket ${gcsBucketName}` };
+    }
+    trace.push("Downloading file content");
+    const [content] = await file.download();
+    trace.push("File downloaded successfully");
+    return { file_content: content.toString("utf-8") };
+  } catch (error: unknown) {
+    log(LogLevel.ERROR, `Error reading file content: ${error}`, {
+      trace: trace.getStack(),
+    });
+    return { error: `Error reading file content: ${error}` };
+  }
+}
+
+/**
+ * @param {string} endpoint
+ * @param {"GET" | "POST" | "PUT" | "DELETE"} method
+ * @param {T | null} requestData
+ * @return {Promise<KnexApiResponse<R>>}
+ * @template T, R
+ */
 async function makeKnexApiRequest<T, R>(
-    endpoint: string,
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
-    requestData: T | null = null
+  endpoint: string,
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  requestData: T | null = null,
 ): Promise<KnexApiResponse<R>> {
-    try {
-        if (!knexBackendToken) {
-            console.error("FATAL: KNEX Backend Token is not configured!");
-            //return { error: "Internal server configuration error: Missing backend token." };
-        }
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        let response: AxiosResponse<KnexApiResponse<R>>;
-        const fullUrl = `${knexApiUrl}/${endpoint}`;
+  const trace = startTrace(`makeKnexApiRequest: ${endpoint}`);
+  try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    let response: { data: KnexApiResponse<R>; status: number };
+    const fullUrl = `${knexApiUrl}/${endpoint}`;
+    trace.push(`Making ${method} request to ${fullUrl}`);
 
-        if (method === 'GET') {
-            const params = requestData ? { ...requestData, idToken: knexBackendToken } : { idToken: knexBackendToken };
-            console.log("Making KNEX API GET request:", { fullUrl, headers, params });
-            response = await axios.get<KnexApiResponse<R>>(fullUrl, { headers, params });
-        } else {
-            const payloadForKnex = { "idToken": knexBackendToken, data: requestData };
-            console.log("Making KNEX API Non-GET request:", { fullUrl, headers, payloadForKnex });
-            response = await axios.post<KnexApiResponse<R>>(fullUrl, payloadForKnex, { headers });
-            console.log({response});
-        }
-        if (response.status >= 300) {
-            console.error('KNEX API HTTP Error:', response.status, response.data);
-            const errorMessage = response.data?.error || response.data?.message || JSON.stringify(response.data);
-            return { error: `KNEX API Error: ${response.status} - ${errorMessage}` };
-        }
-        return response.data;
-    } catch (error: any) {
-        console.error('Error calling KNEX API:', error.isAxiosError ? error.toJSON() : error);
-        if(error.isAxiosError) return { status: 400, error: JSON.stringify(error) };
-        return { status: 500, error: JSON.stringify(error) };
-    }
-}
-
-function emptystring(value: unknown): boolean {
-  return value === "" || value === undefined || value === null || value === false;
-}
-
-const htmlServerImplementation = async (req: functions.https.Request, res: functions.Response<any>) => {
-    const method = req.method || '';
-    let contentType = 'text/html';
-    const query = req.query;
-    const parsedUrl = parse(req.url || '', true);
-    const segments = parsedUrl.pathname?.split('/').filter(Boolean) || []; // Robustly get segments
-    let endpoint = segments[1] || ''; // Assumes path is /api/endpoint
-
-    // Static file serving logic
-    if (segments[0] !== 'api') {
-        let name = segments.join('/') || "index.html"; // Default to index.html for root
-        contentType = "text/html";
-        if (name.endsWith(".png")) contentType = "image/png";
-        else if (name.endsWith(".jpg")) contentType = "image/jpeg";
-        else if (name.endsWith(".gif")) contentType = "image/gif";
-        else if (name.endsWith(".css")) contentType = "text/css";
-        else if (name.endsWith(".js")) contentType = "application/javascript";
-        else if (name.endsWith(".ico")) contentType = "image/x-icon";
-
-        try {
-            const fileResponse = await readFileContent(name);
-            if ('file_content' in fileResponse) {
-                return res.status(200).contentType(contentType).send(fileResponse.file_content);
-            } else {
-                return res.status(404).json(fileResponse);
-            }
-        } catch (err: any) {
-            return res.status(500).json({ error: `Error serving static file ${name}: ${err.toString()}` });
-        }
-    }
-
-    // API Logic
-    let clientContent: any | undefined;
-    let requestPayload: any = null;
-
-    if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
-        clientContent = req.body as any;
-        requestPayload = (clientContent.data != undefined) ? clientContent.data : clientContent;
-    } else if (method === 'GET') {
-        clientContent = query as any;
-        requestPayload = clientContent;
-    }
-	
-    console.log("API Request received:", { requestPayload, endpoint, method, query: req.query, bodyKeys: req.body ? Object.keys(req.body) : 'No body'} );
-    let statusCode = 200;
-    let userEmail: string | null = null;
-    const isProtectedEndpoint = !CASUAL_ENDPOINTS.includes(endpoint);
-
-    if (isProtectedEndpoint) {
-        console.log(`Endpoint /${endpoint} is PROTECTED. Verifying user token...`);
-        const token = clientContent?.['idToken'];
-        if (!token) {
-            return res.status(401).json({ error: `Missing Firebase ID Token for protected endpoint /${endpoint}` });
-        }
-        userEmail = await verifyToken(token);
-        if (!userEmail) {
-            return res.status(401).json({ error: 'Invalid Firebase ID Token or Missing Email in Token' });
-        }
-        if (requestPayload && typeof requestPayload === 'object') {
-            requestPayload.email = userEmail; // Inject user context
-        }
+    if (method === "GET") {
+      const params = requestData
+        ? { ...requestData, idToken: knexBackendToken }
+        : { idToken: knexBackendToken };
+      response = await axios.get<KnexApiResponse<R>>(fullUrl, {
+        headers,
+        params,
+      });
     } else {
-        console.log(`Casual endpoint (${endpoint}) called, skipping token verification.`);
+      const payloadForKnex = { idToken: knexBackendToken, data: requestData };
+      response = await axios.post<KnexApiResponse<R>>(
+        fullUrl,
+        payloadForKnex,
+        { headers },
+      );
+    }
+    trace.push(`Received response with status ${response.status}`);
+
+    if (response.status >= 300) {
+      const errorMessage =
+        response.data?.error ||
+        response.data?.message ||
+        JSON.stringify(response.data);
+      log(
+        LogLevel.ERROR,
+        `KNEX API Error [${endpoint}]: ${response.status} - ${errorMessage}`,
+        { trace: trace.getStack(), responseData: response.data },
+      );
+      return { error: `KNEX API Error: ${response.status} - ${errorMessage}` };
+    }
+    return response.data;
+  } catch (error: any) {
+    const errorMessage = error.isAxiosError ? error.message : error.toString();
+    log(
+      LogLevel.ERROR,
+      `Error calling KNEX API [${endpoint}]: ${errorMessage}`,
+      error,
+      trace.getStack(),
+    );
+    if (error.isAxiosError && error.response) {
+      return {
+        status: error.response.status,
+        error: error.response.data?.error || error.message,
+      };
+    }
+    return { status: 500, error: JSON.stringify(error) };
+  }
+}
+
+// --- Main Handler ---
+
+const htmlServerImplementation = async (
+  req: functions.https.Request,
+  res: functions.Response<any>,
+) => {
+  const trace = startTrace("htmlServerImplementation");
+  try {
+    const method = req.method || "";
+    const parsedUrl = parse(req.url || "", true);
+    const segments = parsedUrl.pathname?.split("/").filter(Boolean) || [];
+    const endpoint = segments[1] || "";
+    trace.push(`Request received: ${method} ${req.url}`);
+
+    if (segments[0] !== "api") {
+      const name = segments.join("/") || "index.html";
+      let contentType = "text/html";
+      if (name.endsWith(".png")) contentType = "image/png";
+      else if (name.endsWith(".jpg")) contentType = "image/jpeg";
+      else if (name.endsWith(".css")) contentType = "text/css";
+      else if (name.endsWith(".js")) contentType = "application/javascript";
+      trace.push(`Serving static file: ${name}`);
+
+      try {
+        const fileResponse = await readFileContent(name);
+        if ("file_content" in fileResponse) {
+          trace.push("Static file served successfully");
+          return res
+            .status(200)
+            .contentType(contentType)
+            .send(fileResponse.file_content);
+        } else {
+          trace.push("Static file not found");
+          return res.status(404).json(fileResponse);
+        }
+      } catch (err: unknown) {
+        log(
+          LogLevel.ERROR,
+          `Error serving static file: ${err}`,
+          err,
+          trace.getStack(),
+        );
+        return res
+          .status(500)
+          .json({ error: `Error serving static file: ${err}` });
+      }
     }
 
-    try {
-        let apiResponse: KnexApiResponse<any>;
-        if (requestPayload === null && (endpoint !== "generatePINandticket")) {
-            requestPayload = {};
-        }
+    let clientContent: Record<string, unknown> | undefined;
+    let requestPayload: Record<string, unknown> | null = null;
 
-        if (endpoint == "insert") {
-            apiResponse = await makeKnexApiRequest<InsertDataRequest, any>('insert', 'POST', requestPayload);
-        } else if (endpoint == "search") {
-            apiResponse = await makeKnexApiRequest<SearchDataRequest, any>('search', 'POST', requestPayload);
-        } else if (endpoint == "update") {
-            apiResponse = await makeKnexApiRequest<UpdateDataRequest, any>('update', 'POST', requestPayload);
-        } else if (endpoint == "createTicket") {
-            apiResponse = await makeKnexApiRequest<CreateTicketDataRequest, any>('createTicket', 'POST', requestPayload);
-        } else if (endpoint == "searchUser") {
-            apiResponse = await makeKnexApiRequest<SearchDataRequest, any>('searchUser', 'POST', requestPayload);
-        } else if (endpoint == "createUser") {
-            apiResponse = await makeKnexApiRequest<CreateUserDataRequest, any>('createUserClient', 'POST', requestPayload);
-        } else if (endpoint == "cancelTicket") {
-            apiResponse = await makeKnexApiRequest<any, any>('setTicketToCancel', 'POST', requestPayload);
-        } else if (endpoint == "setTip") {
-            apiResponse = await makeKnexApiRequest<any, any>('setTicketTip', 'POST', requestPayload);
-        } else if (endpoint == "ticketToDeparture") {
-            apiResponse = await makeKnexApiRequest<any, any>('ticketToDeparture', 'POST', requestPayload);
-        } else if (endpoint == "ticketToDepartureCasual") {
-            apiResponse = await makeKnexApiRequest<any, any>('setToDepartureCasual', 'POST', requestPayload);
-        } else if (endpoint == "createCasualUser") {
-            apiResponse = await makeKnexApiRequest<CreateCasualUserDataRequest, any>('createUserClient', 'POST', requestPayload);
-        } else if (endpoint == "linkUserClientToTicketByProvisionalPIN") {
-            apiResponse = await makeKnexApiRequest<LinkUserClientByPinRequest, any>('linkUserClientToProvisionalTicket', 'POST', requestPayload);
-        } else if (endpoint == "getTicketList") {
-            apiResponse = await makeKnexApiRequest<GetTicketListRequest, any>('getTicketList', 'POST', requestPayload);
-        } else if (endpoint == "setTicketStatus") {
-            apiResponse = await makeKnexApiRequest<SetTicketStatusRequest, any>('setTicketStatus', 'POST', requestPayload);
-        } else if (endpoint == "setCarLocation") {
-            apiResponse = await makeKnexApiRequest<SetCarLocationRequest, any>('setCarLocation', 'POST', requestPayload);
-        } else if (endpoint == "setKeysLocation") {
-            apiResponse = await makeKnexApiRequest<SetKeysLocationRequest, any>('setKeysLocation', 'POST', requestPayload);
-        // ✅ ADDED: Handler for the getTicketByPIN endpoint
-        } else if (endpoint == "getTicketByPIN") {
-            apiResponse = await makeKnexApiRequest<any, any>('getTicketByPIN', 'POST', requestPayload);
-        } else if (endpoint == "get-enum") {
-            apiResponse = await makeKnexApiRequest<GetEnumRequest, any>('get-enum', 'POST', requestPayload);
-        } else if (endpoint == "generate-car-details") {
-            apiResponse = await makeKnexApiRequest<GenerateCarDetailsRequest, any>('generate-car-details', 'POST', requestPayload);
-        } else if (endpoint == "generatePINandticket") {
-            if (!isProtectedEndpoint || !userEmail) {
-                 res.status(401).json({ error: 'User email not available for generatePINandticket' });
-                 return;
-            }
-            const pinRequestPayload = { email: userEmail };
-            apiResponse = await makeKnexApiRequest<GeneratePinAndTicketRequest, any>('generatePINandticket', 'POST', pinRequestPayload);
-        } else if (endpoint == "confirmPayment") {
-            apiResponse = await makeKnexApiRequest<any, any>('confirmPayment', 'POST', requestPayload);
-        } else if (endpoint == "getLatestTicket") {
-            if (!isProtectedEndpoint || !userEmail) {
-                return res.status(401).json({ error: 'Authentication required to get latest ticket.' });
-            }
-            apiResponse = await makeKnexApiRequest<GetLatestTicketRequest, any>('getLatestTicket', 'POST', requestPayload);
-            console.log({apiResponse});
-        }
-        else {
-            apiResponse = { error: `Unrecognized API endpoint: ${endpoint}` };
-            statusCode = 404;
-        }
-
-        if (apiResponse.error && statusCode === 200) {
-            statusCode = 400; // Default error code for logical/API errors
-        }
-        res.status(statusCode).json(apiResponse);
-    } catch (error: any) {
-        console.error("Error processing API request:", { endpoint, error: error.message, stack: error.stack });
-        res.status(500).json({ error: `Internal Server Error: ${error.message}` });
+    if (["POST", "PUT", "DELETE"].includes(method)) {
+      clientContent = req.body as Record<string, unknown>;
+      requestPayload =
+        clientContent && clientContent.data != undefined
+          ? (clientContent.data as Record<string, unknown>)
+          : clientContent;
+    } else if (method === "GET") {
+      clientContent = req.query as Record<string, unknown>;
+      requestPayload = clientContent;
     }
+    trace.push("Parsed request payload", { payload: requestPayload });
+
+    const targetEndpoint = ENDPOINT_ALIASES[endpoint] || endpoint;
+    const isCasual = CASUAL_ENDPOINTS.includes(endpoint);
+    log(
+      LogLevel.INFO,
+      `API Request: /${endpoint} -> Target: /${targetEndpoint} ` +
+      `[${isCasual ? "Casual" : "Protected"}]`,
+      { traceId: trace.traceId },
+    );
+
+    let userEmail: string | null = null;
+    if (!isCasual) {
+      trace.push("Protected endpoint, verifying token");
+      const token =
+        (clientContent?.["idToken"] as string) ||
+        req.headers?.authorization?.split("Bearer ")[1];
+      if (!token) {
+        trace.push("Missing ID token");
+        return res
+          .status(401)
+          .json({ error: `Missing ID Token for protected endpoint /${endpoint}` });
+      }
+      userEmail = await verifyToken(token);
+      if (!userEmail) {
+        trace.push("Invalid ID token");
+        return res.status(401).json({ error: "Invalid ID Token" });
+      }
+      if (!requestPayload || typeof requestPayload !== "object") {
+        requestPayload = {};
+      }
+      requestPayload.email = userEmail;
+      trace.push(`Token verified for user: ${userEmail}`);
+    }
+
+    let apiResponse: KnexApiResponse<unknown> | null = null;
+
+    if (!requestPayload && targetEndpoint !== "generatePINandticket") {
+      requestPayload = {};
+    }
+
+    if (targetEndpoint === "generatePINandticket" && userEmail) {
+      requestPayload = { email: userEmail };
+    }
+
+    // --- Dispatch Logic ---
+    trace.push(`Dispatching to target endpoint: ${targetEndpoint}`);
+    if (targetEndpoint === "createUser") {
+      log(LogLevel.DEBUG, "Handling createUser locally.", {
+        traceId: trace.traceId,
+      });
+      const insData = requestPayload.insData || requestPayload;
+      apiResponse = await createUser(insData, userEmail || "");
+    } else if (OPENAPI_ENDPOINTS.includes(targetEndpoint)) {
+      if (endpoint == "searchUser") {
+        requestPayload.modelName = "UserClient";
+      }
+      apiResponse = await makeKnexApiRequest(
+        targetEndpoint,
+        "POST",
+        requestPayload,
+      );
+    } else {
+      log(
+        LogLevel.WARN,
+        `Blocked request to unknown endpoint: ${targetEndpoint}`,
+        { traceId: trace.traceId },
+      );
+      res.status(404).json({ error: `Unrecognized API endpoint: ${endpoint}` });
+      return;
+    }
+    trace.push("Dispatch complete", { apiResponse });
+
+    let statusCode = 200;
+    if (apiResponse && apiResponse.error) statusCode = 400;
+
+    res.status(statusCode).json(apiResponse);
+  } catch (error: unknown) {
+    log(LogLevel.ERROR, "Internal Server Error:", error, trace.getStack());
+    res.status(500).json({
+      error: `Internal Server Error: ${(error as Error).message}`,
+      trace: trace.getStack(),
+    });
+  }
 };
 
 export const api = functions.https.onRequest((req, res) => {
-    corsHandler(req, res, () => {
-        htmlServerImplementation(req, res).catch(e => {
-            console.error("Unhandled error in htmlServerImplementation:", e);
-            if (!res.headersSent) {
-                 res.status(500).send({error: "Internal Server Error"});
-            }
-        });
+  corsHandler(req, res, () => {
+    htmlServerImplementation(req, res).catch((e) => {
+      log(LogLevel.ERROR, "Unhandled error in htmlServerImplementation:", e);
+      if (!res.headersSent) {
+        res.status(500).send({ error: "Internal Server Error" });
+      }
     });
+  });
 });
+
+-----------------------------
+Found file: functions/src/logger.ts
+
+export enum LogLevel {
+    ERROR = 0,
+    WARN = 1,
+    INFO = 2,
+    DEBUG = 3, // Verbosity Level 4
+  }
+
+// Set the current log level. For verbosity level 4, we'll use DEBUG.
+const CURRENT_LOG_LEVEL: LogLevel = LogLevel.DEBUG;
+
+class Logger {
+  private log(level: LogLevel, message: string, data?: unknown) {
+    if (level <= CURRENT_LOG_LEVEL) {
+      const timestamp = new Date().toISOString();
+      const logObject = {
+        timestamp,
+        level: LogLevel[level],
+        message,
+        ...(typeof data === "object" && data !== null ? data : {data}),
+      };
+      console.log(JSON.stringify(logObject));
+    }
+  }
+
+  public error(message: string, error?: Error, data?: unknown) {
+    if (LogLevel.ERROR <= CURRENT_LOG_LEVEL) {
+      const timestamp = new Date().toISOString();
+      const logObject = {
+        timestamp,
+        level: "ERROR",
+        message,
+        stack: error ? error.stack : new Error().stack,
+        ...(typeof data === "object" && data !== null ? data : {data}),
+      };
+      console.error(JSON.stringify(logObject));
+    }
+  }
+
+  public warn(message: string, data?: unknown) {
+    this.log(LogLevel.WARN, message, data);
+  }
+
+  public info(message: string, data?: unknown) {
+    this.log(LogLevel.INFO, message, data);
+  }
+
+  public debug(message: string, data?: unknown) {
+    this.log(LogLevel.DEBUG, message, data);
+  }
+}
+
+export const logger = new Logger();
 -----------------------------
 Found file: functions/src/uploadFirestore.ts
-import axios from 'axios';
+import axios from "axios";
+import {startTrace, log, LogLevel} from "./logging";
 
 // Define the API base URL
-const API_BASE_URL = 'https://northamerica-northeast2-knex-client24.cloudfunctions.net/api';
+const API_BASE_URL = "https://northamerica-northeast2-knex-client24.cloudfunctions.net/api";
 
 // Define the idToken (replace with a valid token)
-const idToken = 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImMwYTQwNGExYTc4ZmUzNGM5YTVhZGU5NTBhMjE2YzkwYjVkNjMwYjMiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20va25leC1jbGllbnQyNCIsImF1ZCI6ImtuZXgtY2xpZW50MjQiLCJhdXRoX3RpbWUiOjE3MzU0MDQ5OTcsInVzZXJfaWQiOiJzVXF4VkdRYmZSUHhsNVQ5VVQ2ZVluVmlMWDgzIiwic3ViIjoic1VxeFZHUWJmUlB4bDVUOVVUNmVZblZpTFg4MyIsImlhdCI6MTczNTc0NzUyMywiZXhwIjoxNzM1NzUxMTIzLCJlbWFpbCI6Imdhc3NhaGFyYUBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsImZpcmViYXNlIjp7ImlkZW50aXRpZXMiOnsiZW1haWwiOlsiZ2Fzc2FoYXJhQGdtYWlsLmNvbSJdfSwic2lnbl9pbl9wcm92aWRlciI6InBhc3N3b3JkIn19.Wyxi8yFMl_7vNqOvWZHiPSlHjGQ77ly2aHzWJY6T8kp6jurL88GyWWLgAmAyDHbx5B9s1lycHr-TAwKyUQjWsTu-W6olHpoBwuUOuPro4BIGHnDfWwFVthWu-qDZ4sWy3ur0iaUAgcbc58w3ZLJLM92UMn4ir33uQ2JPxUNOY97uhS-NR7ZsYOW2IkaBvvsnp0uVMD-Kvn2eIZTvg1NCOtV5WYSrpZYSRS_2DAK599ueXWPFqBBv-MFRLp97ulndSvd75u5Y3V09cUkQZOb3ySWySfh9gUQ2SnjzSP0uTDtj9KtmKSnVQiGsidwYLj5-k_ksDTQzWgHl4u7rD1qkLQ';
+const idToken = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImMwYTQwNGExYTc4ZmUzNGM5YTVhZGU5NTBhMjE2YzkwYjVkNjMwYjMiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20va25leC1jbGllbnQyNCIsImF1ZCI6ImtuZXgtY2xpZW50MjQiLCJhdXRoX3RpbWUiOjE3MzU0MDQ5OTcsInVzZXJfaWQiOiJzVXF4VkdRYmZSUHhsNVQ5VVQ2ZVluVmlMWDgzIiwic3ViIjoic1VxeFZHUWJmUlB4bDVUOVVUNmVZblZpTFg4MyIsImlhdCI6MTczNTc0NzUyMywiZXhwIjoxNzM1NzUxMTIzLCJlbWFpbCI6Imdhc3NhaGFyYUBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsImZpcmViYXNlIjp7ImlkZW50aXRpZXMiOnsiZW1haWwiOlsiZ2Fzc2FoYXJhQGdtYWlsLmNvbSJdfSwic2lnbl9pbl9wcm92aWRlciI6InBhc3N3b3JkIn19.Wyxi8yFMl_7vNqOvWZHiPSlHjGQ77ly2aHzWJY6T8kp6jurL88GyWWLgAmAyDHbx5B9s1lycHr-TAwKyUQjWsTu-W6olHpoBwuUOuPro4BIGHnDfWwFVthWu-qDZ4sWy3ur0iaUAgcbc58w3ZLJLM92UMn4ir33uQ2JPxUNOY97uhS-NR7ZsYOW2IkaBvvsnp0uVMD-Kvn2eIZTvg1NCOtV5WYSrpZYSRS_2DAK599ueXWPFqBBv-MFRLp97ulndSvd75u5Y3V09cUkQZOb3ySWySfh9gUQ2SnjzSP0uTDtj9KtmKSnVQiGsidwYLj5-k_ksDTQzWgHl4u7rD1qkLQ";
 
 
 // Define a type for the Site object
@@ -1496,19 +1654,24 @@ interface Site {
 
 // Function to get coordinates from an address using OpenStreetMap Nominatim API
 async function getCoordinates(address: string) {
+  const trace = startTrace("getCoordinates");
   try {
+    trace.push(`Fetching coordinates for address: ${address}`);
     const response = await axios.get(
       `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`
     );
-    const results = response.data;
+    const results = response.data as any[];
     if (results.length > 0) {
-      const { lat, lon } = results[0];
-      return { latitude: parseFloat(lat), longitude: parseFloat(lon) };
+      const {lat, lon} = results[0];
+      const coordinates = {latitude: parseFloat(lat), longitude: parseFloat(lon)};
+      trace.push("Coordinates found", {coordinates});
+      return coordinates;
     } else {
-      throw new Error('No results found for the address.');
+      trace.push("No results found for the address");
+      throw new Error("No results found for the address.");
     }
   } catch (error: any) {
-    console.error('Error fetching coordinates:', error.message);
+    log(LogLevel.ERROR, "Error fetching coordinates:", error, trace.getStack());
     return null;
   }
 }
@@ -1517,21 +1680,21 @@ async function getCoordinates(address: string) {
 const companies = [
   {
     company: {
-      id: 'company-1',
-      name: 'Company A',
+      id: "company-1",
+      name: "Company A",
     },
     site: {
-      id: 'site-1',
-      name: 'Site A',
-      Company: 'company-1', // Reference to the company
-      Address: '1000 Rue de la Gauchetière, Montreal, QC H3B 4W5', // Address in Montreal
-      image: 'https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-of-grilled-_6iPlg8CEQxiuyO5pWfSXxA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=08732f94-b1cd-48ca-8b1b-24f3d127b572', // Image URL
+      id: "site-1",
+      name: "Site A",
+      Company: "company-1", // Reference to the company
+      Address: "1000 Rue de la Gauchetière, Montreal, QC H3B 4W5", // Address in Montreal
+      image: "https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-of-grilled-_6iPlg8CEQxiuyO5pWfSXxA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=08732f94-b1cd-48ca-8b1b-24f3d127b572", // Image URL
       price: 50.0, // Price for the site
     },
     location: {
-      id: 'location-1',
-      name: 'Location A',
-      Site: 'site-1', // Reference to the site
+      id: "location-1",
+      name: "Location A",
+      Site: "site-1", // Reference to the site
       parkingSpaces: [], // Empty array for parking spaces
       lockerSpaces: [], // Empty array for locker spaces
       events: [], // Empty array for events
@@ -1539,21 +1702,21 @@ const companies = [
   },
   {
     company: {
-      id: 'company-2',
-      name: 'Company B',
+      id: "company-2",
+      name: "Company B",
     },
     site: {
-      id: 'site-2',
-      name: 'Site B',
-      Company: 'company-2', // Reference to the company
-      Address: '1250 René-Lévesque Blvd W, Montreal, QC H3B 4W8', // Address in Montreal
-      image: 'https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-there-s-a-p_5S-kQdjxQciSes6eTUIJqA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=857469d9-74b2-4879-a4e6-d3b945045ccb', // Image URL
+      id: "site-2",
+      name: "Site B",
+      Company: "company-2", // Reference to the company
+      Address: "1250 René-Lévesque Blvd W, Montreal, QC H3B 4W8", // Address in Montreal
+      image: "https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-there-s-a-p_5S-kQdjxQciSes6eTUIJqA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=857469d9-74b2-4879-a4e6-d3b945045ccb", // Image URL
       price: 75.0, // Price for the site
     },
     location: {
-      id: 'location-2',
-      name: 'Location B',
-      Site: 'site-2', // Reference to the site
+      id: "location-2",
+      name: "Location B",
+      Site: "site-2", // Reference to the site
       parkingSpaces: [], // Empty array for parking spaces
       lockerSpaces: [], // Empty array for locker spaces
       events: [], // Empty array for events
@@ -1561,21 +1724,21 @@ const companies = [
   },
   {
     company: {
-      id: 'company-3',
-      name: 'Company C',
+      id: "company-3",
+      name: "Company C",
     },
     site: {
-      id: 'site-3',
-      name: 'Site C',
-      Company: 'company-3', // Reference to the company
-      Address: '2000 Mansfield St, Montreal, QC H3A 2A5', // Address in Montreal
-      image: 'https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-there-s-a-p_vVw0E-dsRnuNNHcT_alRyA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=209892e1-12ab-4dd6-9835-f7e5ded9ebcc', // Image URL
+      id: "site-3",
+      name: "Site C",
+      Company: "company-3", // Reference to the company
+      Address: "2000 Mansfield St, Montreal, QC H3A 2A5", // Address in Montreal
+      image: "https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-there-s-a-p_vVw0E-dsRnuNNHcT_alRyA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=209892e1-12ab-4dd6-9835-f7e5ded9ebcc", // Image URL
       price: 100.0, // Price for the site
     },
     location: {
-      id: 'location-3',
-      name: 'Location C',
-      Site: 'site-3', // Reference to the site
+      id: "location-3",
+      name: "Location C",
+      Site: "site-3", // Reference to the site
       parkingSpaces: [], // Empty array for parking spaces
       lockerSpaces: [], // Empty array for locker spaces
       events: [], // Empty array for events
@@ -1583,21 +1746,21 @@ const companies = [
   },
   {
     company: {
-      id: 'company-4',
-      name: 'Company D',
+      id: "company-4",
+      name: "Company D",
     },
     site: {
-      id: 'site-4',
-      name: 'Site D',
-      Company: 'company-4', // Reference to the company
-      Address: '1501 McGill College Ave, Montreal, QC H3A 3M8', // Address in Montreal
-      image: 'https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-of-grilled-_6iPlg8CEQxiuyO5pWfSXxA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=08732f94-b1cd-48ca-8b1b-24f3d127b572', // Image URL
+      id: "site-4",
+      name: "Site D",
+      Company: "company-4", // Reference to the company
+      Address: "1501 McGill College Ave, Montreal, QC H3A 3M8", // Address in Montreal
+      image: "https://firebasestorage.googleapis.com/v0/b/knex-client24.appspot.com/o/a-photo-of-a-restaurant-dish-of-grilled-_6iPlg8CEQxiuyO5pWfSXxA_rN2mBlNmT4KwToKbBOfNkw.jpeg?alt=media&token=08732f94-b1cd-48ca-8b1b-24f3d127b572", // Image URL
       price: 125.0, // Price for the site
     },
     location: {
-      id: 'location-4',
-      name: 'Location D',
-      Site: 'site-4', // Reference to the site
+      id: "location-4",
+      name: "Location D",
+      Site: "site-4", // Reference to the site
       parkingSpaces: [], // Empty array for parking spaces
       lockerSpaces: [], // Empty array for locker spaces
       events: [], // Empty array for events
@@ -1607,7 +1770,9 @@ const companies = [
 
 // Function to insert data using the /insert endpoint
 async function insertData(modelName: string, data: any) {
+  const trace = startTrace(`insertData: ${modelName}`);
   try {
+    trace.push("Sending insert request to API", {modelName, data});
     const response = await axios.post(`${API_BASE_URL}/insert`, {
       idToken,
       data: {
@@ -1615,108 +1780,52 @@ async function insertData(modelName: string, data: any) {
         insData: data,
       },
     });
-    console.log(`Inserted ${modelName}:`, response.data);
+    log(LogLevel.INFO, `Inserted ${modelName}:`, {responseData: response.data, traceId: trace.traceId});
   } catch (error: any) {
-    console.error(`Error inserting ${modelName}:`, error.response?.data || error.message);
+    log(LogLevel.ERROR, `Error inserting ${modelName}:`, error.response?.data || error.message, trace.getStack());
   }
 }
 
 // Insert companies, sites, and locations
 async function insertCompanies() {
-  for (const { company, site, location } of companies) {
-    // Fetch coordinates for the site address
-    const coordinates = await getCoordinates(site.Address);
-    if (coordinates) {
-      // Add coordinates to the site
-      (site as Site).coordinates = coordinates;
-    }
+  const trace = startTrace("insertCompanies");
+  for (const {company, site, location} of companies) {
+    try {
+      // Fetch coordinates for the site address
+      const coordinates = await getCoordinates(site.Address);
+      if (coordinates) {
+        // Add coordinates to the site
+        (site as Site).coordinates = coordinates;
+      }
 
-    // Insert the company, site, and location
-    await insertData('Company', company);
-    await insertData('Site', site);
-    await insertData('Location', location);
+      // Insert the company, site, and location
+      await insertData("Company", company);
+      await insertData("Site", site);
+      await insertData("Location", location);
+    } catch (error) {
+      log(LogLevel.ERROR, "Error processing company entry:", error, trace.getStack());
+    }
   }
 }
 
 // Run the insertion
-insertCompanies();-----------------------------
+insertCompanies();
+-----------------------------
 Found file: functions/src/userAuth.ts
-import { ServiceAccount } from 'firebase-admin/lib/credential';
-import * as admin from 'firebase-admin';
-import { google } from 'googleapis';
+import {ServiceAccount} from "firebase-admin/lib/credential";
+// import * as admin from "firebase-admin"; // Use shared instance
+import {admin, auth, db} from "./firebaseInit";
+import {google} from "googleapis";
 import * as bcrypt from "bcryptjs";
 import * as jwt from "jsonwebtoken";
-import * as dotenv from 'dotenv';
-import {DocumentData,  checkUserType, isError, ErrorData, loadOpenAPISpec, selectModel, searchData, updateData, insertData } from './insert'
+import * as dotenv from "dotenv";
+import {DocumentData, checkUserType, isError, ErrorData, loadOpenAPISpec, selectModel, searchData, updateData, insertData} from "./insert";
+import {startTrace, log, LogLevel} from "./logging";
 
 dotenv.config(); // Load environment variables from .env file
 
-
-// Load service account from .env
-function loadServiceAccountFromEnv(): ServiceAccount | null {
-  const serviceAccountJson = process.env.SERVICE_ACCOUNT_JSON == undefined ? null : atob(<string>process.env.SERVICE_ACCOUNT_JSON);
-    if (!serviceAccountJson) {
-        console.error('Error: SERVICE_ACCOUNT_JSON environment variable not set.');
-        return null;
-    }
-    try {
-		console.log(serviceAccountJson);
-        return JSON.parse(serviceAccountJson) as ServiceAccount;
-    } catch (error) {
-        console.error('Error parsing SERVICE_ACCOUNT_JSON:', error);
-        return null;
-    }
-}
-
-const serviceAccount1: ServiceAccount | null = loadServiceAccountFromEnv();
-
-if (!admin.apps.length) {
-    admin.initializeApp({credential: admin.credential.cert(<ServiceAccount>serviceAccount1),databaseURL: 'https://knex-client24.firebaseio.com'});
-}
-const auth = admin.auth();
-
-
-const keyStore = {
-    privateKey: `-----BEGIN PRIVATE KEY-----
-MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDYTcDAaUIoVUN2
-1wZ0IZop1jzapRbZ8PQBekCmgL77AE3uuuDhOrIt4LUXELcmC7AI7yrs+zdNH/X2
-K46FJa2FQL//Cl4taCYESM0gj27fHBp5z5DNORf0HJZjoKLEpcP8t2Z0SWReGMqJ
-PNiFxnntqAhiL/q/uoGGZcqfEH/LVLshpmfgep9OUpNBtYaTxTcVm9yymAa/I1Sz
-fY98fxTeDY3COwdi+abwy3tfWKdCXCJZLluYR7/5jfpf/cChbzJvWqdGoWqv4Zdx
-CojBlP+PohE67sbr1yae8VcXtXjVEcPJz2KLsjxBLgbkd7vJ+c8dG1ON1Sg7Da9j
-fNDVrg0tAgMBAAECggEACSaM63bofhVRU9M36izLvU5bZ7KJO3IWmINn/cM/kRXL
-tjhAsDaP+CHj91RVMy5WZaJckgb0qXYbLS1di6Ny6kq5dJwnLMuVpCPCTcjTm2uw
-cQvHZ+8s5L5a3F8c063hkyzdEDlUnih1VQX2cP5bBSNRK3o1JOxKc3mV71G+3kak
-9DsstQXTItr1Hk2WJkKxTt4Rjmob9bHTYROuIBrlYCr/lKMEUDXs/09VB5RfdkAl
-EUNFq8S6y9ObHPIWoO3JjMwPkB1jzVspAxrMJ2Q/Wwt1x3DUartNrDEKFpCZRnFn
-S5ABE8Yj0y9Da4U/Brww887dT68lkCye7MexkIPAgQKBgQDve7Q3cNxIPP3K7E12
-u+B8PLgomm3hqCu+nHmHVoR/RHFFQr63PuoiXjBRdM4QxJTnrU+Ig3mGL5VaxJrb
-NLi8WTMPQ4VMVr9/O8Kk/cD8OGI0LV1Zm4twnC5P90UDS7h0SaNBkcZDxA4Qkdw5
-9WhjgW/++8g/VT+NAGF35frNbQKBgQDnOMsu5O2AyWSqq32IxU1ukpZhLcF+iOH5
-FR4NPyNl/saMxH9RjRHyD408ZDPJ6SeNRiGud23SUmfkq0uqvm/3EkQvPcsaE/o3
-wyv7BBpNvHdTwmWgggtQ25eO5XdCs7be2sWfooGXUmlb9THe/59YfqWMYf5j565c
-nSDys6cmwQKBgBR5a//tazfV1xDZQQosp9WXT1tRUKGhQhQqxo0WjX9f95snSKzb
-+SJ1EQZ1yQRP+jcQbyNJskMRoGBBPMgO6thXe/ELIcNUC00ya8K1WyF1JJg3ZKq7
-jKFVCPSXPFQ6zgtLHGUHtH6orVcnUT+3RnRzZYLUPduES0mfxbV9eQLFAoGAaC2W
-nlJXECetS5hovy7mbGNvjelnvPM/nVJ+b8l60YGxQ8tk8gF1jHKlWAhtrRN31pc6
-pbj5qkGmvcjQFuYm3FNGlWJqGB3YJzewoTCACXZY7UwxLdhp8Mx/xMpuqYb/Zfl8
-ASje6qcfAWfASJEz4lNtk4qza5//V4sURUXckgECgYEAxBlzF9mWHTnWjXbv+2S3
-e1IugZma0oXBVfUEna5gkvCqnnFB0rgXJJENWDeO7ImhQPqGslF0tTrclpcgjGfc
-/iB4qMSEdoQrRlh20WB9syCUT/AGWYm+T0J+J5x3bZW7SZNtYhYYPCkFghxXgf0H
-hKrWuT06zVpl+5lEGd9V2mM=
------END PRIVATE KEY-----`,
-  publicKey: `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2E3AwGlCKFVDdtcGdCGa
-KdY82qUW2fD0AXpApoC++wBN7rrg4TqyLeC1FxC3JguwCO8q7Ps3TR/19iuOhSWt
-hUC//wpeLWgmBEjNII9u3xwaec+QzTkX9ByWY6CixKXD/LdmdElkXhjKiTzYhcZ5
-7agIYi/6v7qBhmXKnxB/y1S7IaZn4HqfTlKTQbWGk8U3FZvcspgGvyNUs32PfH8U
-3g2NwjsHYvmm8Mt7X1inQlwiWS5bmEe/+Y36X/3AoW8yb1qnRqFqr+GXcQqIwZT/
-j6IROu7G69cmnvFXF7V41RHDyc9ii7I8QS4G5He7yfnPHRtTjdUoOw2vY3zQ1a4N
-LQIDAQAB
------END PUBLIC KEY-----`
-};
-
-const db = admin.firestore();
+// Shared instance used now
+// const db = admin.firestore();
 
 type Schema = {
     type: string;
@@ -1728,49 +1837,73 @@ type Schema = {
 
 
 export function generateRandomPassword(length: number): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let password = '';
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let password = "";
   for (let i = 0; i < length; i++) {
     password += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return password;
 }
 
-export async function verifyToken(token: string | undefined): Promise<string>{
-    if (!token) return '';
-    try {
-      const decodedToken = await auth.verifyIdToken(token);
-      if(!decodedToken.email || decodedToken.email == undefined) return '';
-      return decodedToken.email;
-    } catch (error: any) {
-        console.error("Token verification error:", error);
-        return '';
+export async function verifyToken(token: string | undefined): Promise<string> {
+  const trace = startTrace("verifyToken");
+  if (!token) {
+    trace.push("Token is undefined");
+    return "";
+  }
+  try {
+    trace.push("Verifying token with Firebase Auth");
+    const decodedToken = await auth.verifyIdToken(token);
+    if (!decodedToken.email || decodedToken.email == undefined) {
+      trace.push("Token is invalid (missing email)");
+      return "";
     }
+    trace.push(`Token verified for email: ${decodedToken.email}`);
+    return decodedToken.email;
+  } catch (error: any) {
+    log(LogLevel.ERROR, "Token verification error:", error, trace.getStack());
+    return "";
+  }
 }
 
 export async function getFirebaseUserFromToken(token: string):Promise<any> {
-    try {
-        const decodedToken = await auth.verifyIdToken(token);
-        if(!decodedToken.uid || decodedToken.uid === undefined) return undefined;
-        if(!decodedToken.email || decodedToken.email === undefined) return undefined;
-        return {
-          uid: decodedToken.uid,
-          email: decodedToken.email,
-          displayName: decodedToken.name,
-          photoURL: decodedToken.picture,
-	  phoneNumber: decodedToken.phone_number
-        } ;
-    } catch (e:any) {
-        return undefined;
+  const trace = startTrace("getFirebaseUserFromToken");
+  try {
+    trace.push("Verifying token with Firebase Auth");
+    const decodedToken = await auth.verifyIdToken(token);
+    if (!decodedToken.uid || decodedToken.uid === undefined) {
+      trace.push("Token is invalid (missing uid)");
+      return undefined;
     }
+    if (!decodedToken.email || decodedToken.email === undefined) {
+      trace.push("Token is invalid (missing email)");
+      return undefined;
+    }
+    const user = {
+      uid: decodedToken.uid,
+      email: decodedToken.email,
+      displayName: decodedToken.name,
+      photoURL: decodedToken.picture,
+	  phoneNumber: decodedToken.phone_number,
+    };
+    trace.push("User retrieved from token", {user});
+    return user;
+  } catch (e:any) {
+    log(LogLevel.ERROR, "Error getting user from token:", e, trace.getStack());
+    return undefined;
+  }
 }
 
 
-export async function getPropertyFromUserAttendant (email: string, property: string) {
- const userSnapshot: any = await searchData("UserAttendant", `{"email": "${email}"}`)
+export async function getPropertyFromUserAttendant(email: string, property: string) {
+  const trace = startTrace("getPropertyFromUserAttendant");
+  trace.push(`Searching for attendant with email: ${email}`);
+  const userSnapshot: any = await searchData("UserAttendant", `{"email": "${email}"}`);
   if (userSnapshot.empty || (Array.isArray(userSnapshot) && userSnapshot.length <1)) {
+    trace.push("Attendant not found");
     throw new Error(`Invalid email (${email})`);
   }
+  trace.push("Attendant found", {user: userSnapshot[0]});
   return userSnapshot[0][property];
 }
 
@@ -1787,85 +1920,110 @@ interface InsertedData {
 }
 
 export async function createUser(insData: any, userEmail: string): Promise<InsertedData | ErrorData> {
+  const trace = startTrace("createUser");
   try {
-    let userClientData = JSON.parse(insData);
-	userClientData.email = userEmail;
+    trace.push("Parsing user data");
+    const userClientData = JSON.parse(insData);
+    userClientData.email = userEmail;
     const authUpdateData: any = {}; // We should create an interface for this if we have more fields
-    if(insData.displayName) authUpdateData.displayName = insData.firstName + ' ' + insData.lastName; 
-    if(insData.phoneNumber) authUpdateData.phoneNumber = insData.phoneNumber;
-    if(insData.photoURL) authUpdateData.photoURL = insData.photoURL;
-    return await insertData('UserClient', userClientData);
+    if (insData.displayName) authUpdateData.displayName = insData.firstName + " " + insData.lastName;
+    if (insData.phoneNumber) authUpdateData.phoneNumber = insData.phoneNumber;
+    if (insData.photoURL) authUpdateData.photoURL = insData.photoURL;
+    trace.push("Inserting user data", {userClientData});
+    return await insertData("UserClient", userClientData);
   } catch (e: any) {
-	  console.log(`error inserting data: ${e}`);
-    return { error: `error inserting data: ${e}` };
+	  log(LogLevel.ERROR, `error inserting data: ${e}`, e, trace.getStack());
+    return {error: `error inserting data: ${e}`};
   }
 }
 
-const ticketCounterDoc = db.collection('counters').doc('ticket');
+const ticketCounterDoc = db.collection("counters").doc("ticket");
 
 async function generatePINNumber(): Promise<string> {
-  const increment = admin.firestore.FieldValue.increment(1);
-  const res = await ticketCounterDoc.set({ count: increment }, { merge: true });
-  const snapshot = await ticketCounterDoc.get();
-  const count = snapshot.data()?.count || 1;
-  return count.toString().padStart(6, '0');
+  const trace = startTrace("generatePINNumber");
+  try {
+    const increment = admin.firestore.FieldValue.increment(1);
+    trace.push("Incrementing ticket counter");
+    await ticketCounterDoc.set({count: increment}, {merge: true});
+    trace.push("Getting updated ticket count");
+    const snapshot = await ticketCounterDoc.get();
+    const count = snapshot.data()?.count || 1;
+    const pin = count.toString().padStart(6, "0");
+    trace.push(`Generated PIN: ${pin}`);
+    return pin;
+  } catch (error) {
+    log(LogLevel.ERROR, "Error generating PIN number", error, trace.getStack());
+    throw error;
+  }
 }
 
-export async function generatePinAndTicket(userdata: string): Promise<any>{
-	const userClientResponse: DocumentData[] | ErrorData = await searchData('UserClient', `{"email": "${userdata}"}`);
-	if(isError(userClientResponse)) {
-		return {"error": JSON.stringify(userClientResponse)};
-	} else {
-		const userClient = <DocumentData[]> userClientResponse;
-		if (userClient && userClient.length > 0) {
-			// Generate pin
-			const pin = generateRandomPassword(6); // Generate pin
-			const pinData = {
-				role: 'client',
-				id: userClient[0].id,
-				pin: pin
-			};
-			// Insert pin
-			await insertData('Pin', pinData);
-			return { message: 'Pin generated successfully for user client', pin: pin };
-		}
-		const userAttendantResponse: DocumentData[] | ErrorData = await searchData('userAttendant', `{"email": "${userdata}"}`);
-		if(isError(userAttendantResponse)) {
-			return {"error": JSON.stringify(userAttendantResponse)};
-		} else {
-		const userAttendant = <DocumentData[]> userAttendantResponse;
-		if (userAttendant && userAttendant.length > 0) {
-			// Generate pin
-			const pin = generateRandomPassword(6);
-			// Create pin data
-			const pinData = {
-				role: 'userAttendant',
-				id: userAttendant[0].id,
-				pin: pin
-			};
-			//Insert Pin
-			await insertData('Pin', pinData);
-			// Create ticket data
-			const ticketData = {
-				pin: pin,
-				user_attendant: {id: userAttendant[0].id},
-				status: 'Arrival',
-			}
-			// insert Ticket
-			await insertData('Ticket', ticketData);
-			return { message: 'Pin and ticket generated successfully for user attendant', pin: pin };
-		}
-		return { error: 'Token not found in UserClient or UserAttendant table' };
-	}
-	}
+export async function generatePinAndTicket(userdata: string): Promise<any> {
+  const trace = startTrace("generatePinAndTicket");
+  trace.push(`Searching for user with data: ${userdata}`);
+  const userClientResponse: DocumentData[] | ErrorData = await searchData("UserClient", `{"email": "${userdata}"}`);
+  if (isError(userClientResponse)) {
+    log(LogLevel.ERROR, "Error searching for UserClient", userClientResponse, trace.getStack());
+    return {"error": JSON.stringify(userClientResponse)};
+  } else {
+    const userClient = <DocumentData[]> userClientResponse;
+    if (userClient && userClient.length > 0) {
+      trace.push("UserClient found", {userClient});
+      // Generate pin
+      const pin = generateRandomPassword(6); // Generate pin
+      const pinData = {
+        role: "client",
+        id: userClient[0].id,
+        pin: pin,
+      };
+      // Insert pin
+      trace.push("Inserting PIN for UserClient", {pinData});
+      await insertData("Pin", pinData);
+      return {message: "Pin generated successfully for user client", pin: pin};
+    }
+    trace.push("UserClient not found, searching for UserAttendant");
+    const userAttendantResponse: DocumentData[] | ErrorData = await searchData("userAttendant", `{"email": "${userdata}"}`);
+    if (isError(userAttendantResponse)) {
+      log(LogLevel.ERROR, "Error searching for UserAttendant", userAttendantResponse, trace.getStack());
+      return {"error": JSON.stringify(userAttendantResponse)};
+    } else {
+      const userAttendant = <DocumentData[]> userAttendantResponse;
+      if (userAttendant && userAttendant.length > 0) {
+        trace.push("UserAttendant found", {userAttendant});
+        // Generate pin
+        const pin = generateRandomPassword(6);
+        // Create pin data
+        const pinData = {
+          role: "userAttendant",
+          id: userAttendant[0].id,
+          pin: pin,
+        };
+        // Insert Pin
+        trace.push("Inserting PIN for UserAttendant", {pinData});
+        await insertData("Pin", pinData);
+        // Create ticket data
+        const ticketData = {
+          pin: pin,
+          user_attendant: {id: userAttendant[0].id},
+          status: "Arrival",
+        };
+        // insert Ticket
+        trace.push("Inserting Ticket for UserAttendant", {ticketData});
+        await insertData("Ticket", ticketData);
+        return {message: "Pin and ticket generated successfully for user attendant", pin: pin};
+      }
+      trace.push("User not found in UserClient or UserAttendant");
+      return {error: "Token not found in UserClient or UserAttendant table"};
+    }
+  }
 }
 -----------------------------
 Found file: functions/src/imageai.ts
-import { VertexAI } from '@google-cloud/vertexai';
+import {VertexAI} from "@google-cloud/vertexai";
+import {startTrace, log, LogLevel} from "./logging";
 
-const vertex_ai = new VertexAI({ project: 'knex-client24', location: 'us-central1' });
-const model = 'gemini-1.5-pro-001';
-const generativeModel = vertex_ai.preview.getGenerativeModel({
+const vertexAi = new VertexAI({project: "knex-client24", location: "us-central1"});
+const model = "gemini-1.5-pro-001";
+const generativeModel = vertexAi.preview.getGenerativeModel({
   model: model,
   generationConfig: {
     maxOutputTokens: 8192,
@@ -1878,108 +2036,260 @@ const generativeModel = vertex_ai.preview.getGenerativeModel({
 
 const chat = generativeModel.startChat({});
 
-export async function generateContent(image: { inlineData: { mimeType: string; data: string } }): Promise<any> {
-  const text1_1 = {
-    text: `please provide details of this car in this JSON format:
+/**
+ * Generates content from an image.
+ * @param {{ inlineData: { mimeType: string; data: string } }} image The image
+ * @return {Promise<any>} The generated content.
+ */
+export async function generateContent(
+  image: { inlineData: { mimeType: string; data: string } }
+): Promise<any> {
+  const trace = startTrace("generateContent");
+  try {
+    const text11 = {
+      text: `please provide details of this car in this JSON format:
 {
   "year": number,
   "manufacturer": "string",
   "color": "string",
   "plate": "string"
 }`,
-  };
+    };
 
-  const message = [
-    { inlineData: image.inlineData },
-    { text: text1_1.text },
-  ];
+    const message = [
+      {inlineData: image.inlineData},
+      {text: text11.text},
+    ];
 
-  const streamResult = await chat.sendMessageStream(message as (string | { text: string })[]);
+    trace.push("Sending message to generative model");
+    const streamResult = await chat.sendMessageStream(
+      message as (string | { text: string })[]
+    );
+    trace.push("Received response from generative model");
 
-  // Ensure response and candidates exist before accessing
-  const responseContent = (await streamResult.response).candidates?.[0]?.content;
+    // Ensure response and candidates exist before accessing
+    const responseContent = (await streamResult.response).candidates?.[0]?.content;
+    trace.push("Extracted content from response", {responseContent});
 
     return responseContent;
-}-----------------------------
+  } catch (error) {
+    log(LogLevel.ERROR, "Error generating content from image:", error, trace.getStack());
+    throw error;
+  }
+}
+-----------------------------
 Found file: functions/src/index.ts
-import * as functions from 'firebase-functions';
-import { api } from './api';
+import * as functions from "firebase-functions";
+import {api} from "./api";
 
-export { api };
+export {api};
 
 -----------------------------
 Found file: functions/src/corsConfig.ts
 // functions/src/corsConfig.ts
-import cors from 'cors';
+import cors from "cors";
 // No longer need to import 'firebase-functions' just for config
 // import * as functions from 'firebase-functions';
 
 // Load environment variables for local development (still useful)
-import * as dotenv from 'dotenv';
+import * as dotenv from "dotenv";
 dotenv.config();
 
-// In v2, variables set via `firebase functions:config:set yourgroup.yourkey=value`
-// become process.env.YOURGROUP_YOURKEY (uppercase, dots replaced with underscores)
-// OR, if you set them without a group (e.g., `firebase functions:config:set MY_KEY=value`),
-// they are just process.env.MY_KEY.
-// Let's assume you set them like:
-// firebase functions:config:set cors.allowed_origins="..."
-// firebase functions:config:set firebase.project_id="..." (Firebase often sets GCLOUD_PROJECT automatically)
-
 const ALLOWED_ORIGINS_STRING: string =
-    process.env.CORS_ALLOWED_ORIGINS || // Directly access, assuming you set it as CORS_ALLOWED_ORIGINS
-    process.env.ALLOWED_ORIGINS ||      // Or just ALLOWED_ORIGINS (from .env)
-    'http://localhost:3000';           // Default
+    process.env.CORS_ALLOWED_ORIGINS ||
+    process.env.ALLOWED_ORIGINS ||
+    "http://localhost:3000";
 
 const allowedOriginsConfig: string[] = ALLOWED_ORIGINS_STRING
-    .split(',')
-    .map((origin: string) => origin.trim())
-    .filter((origin: string) => origin.length > 0);
+  .split(",")
+  .map((origin: string) => origin.trim())
+  .filter((origin: string) => origin.length > 0);
 
 const allowedOrigins: (string | RegExp)[] = [...allowedOriginsConfig];
 
-// GCLOUD_PROJECT is usually automatically available in the Cloud Functions environment
-const firebaseProjectId: string | undefined = process.env.GCLOUD_PROJECT || process.env.FIREBASE_PROJECT_ID;
+const firebaseProjectId: string | undefined =
+  process.env.GCLOUD_PROJECT || process.env.FIREBASE_PROJECT_ID;
 
 if (firebaseProjectId) {
-    allowedOrigins.push(new RegExp(`https?:\/\/([a-zA-Z0-9-]+--)?${firebaseProjectId}\\.web\\.app`));
-    allowedOrigins.push(new RegExp(`https?:\/\/${firebaseProjectId}\\.firebaseapp\\.com`));
-} else if (process.env.NODE_ENV !== 'production') {
-    const localDevProjectId = process.env.PROJECT_ID_FOR_CORS_REGEX || 'knex-client24'; // Allow overriding for local regex
-    console.warn(`Firebase Project ID not found for dynamic CORS. Using '${localDevProjectId}' for Firebase regexes.`);
-    allowedOrigins.push(new RegExp(`https?:\/\/.*--(${localDevProjectId})\\.web\\.app$`));
-    allowedOrigins.push(new RegExp(`https?:\/\/${localDevProjectId}\\.web\\.app$`));
-    allowedOrigins.push(new RegExp(`https?:\/\/${localDevProjectId}\\.firebaseapp\\.com$`));
+  allowedOrigins.push(
+    new RegExp(`https://([a-zA-Z0-9-]+--)?${firebaseProjectId}\.web\.app`)
+  );
+  allowedOrigins.push(
+    new RegExp(`https://${firebaseProjectId}\.firebaseapp\.com`)
+  );
+} else if (process.env.NODE_ENV !== "production") {
+  const localDevProjectId =
+    process.env.PROJECT_ID_FOR_CORS_REGEX || "knex-client24";
+  console.warn(
+    "Firebase Project ID not found for dynamic CORS. " +
+    `Using '${localDevProjectId}' for Firebase regexes.`
+  );
+  allowedOrigins.push(
+    new RegExp(`https://.*--(${localDevProjectId})\.web\.app$`)
+  );
+  allowedOrigins.push(
+    new RegExp(`https://${localDevProjectId}\.web\.app$`)
+  );
+  allowedOrigins.push(
+    new RegExp(`https://${localDevProjectId}\.firebaseapp\.com$`)
+  );
 }
 
-console.log("CORS Allowed Origins Configured:", allowedOrigins.map(o => o.toString()));
+console.log(
+  "CORS Allowed Origins Configured:",
+  allowedOrigins.map((o) => o.toString())
+);
 
 export const corsOptions: cors.CorsOptions = {
-    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-        if (!origin) {
-            return callback(null, true);
-        }
-        if (allowedOrigins.some(allowedOrigin => {
-            if (typeof allowedOrigin === 'string') {
-                return allowedOrigin === origin;
-            } else if (allowedOrigin instanceof RegExp) {
-                return allowedOrigin.test(origin);
-            }
-            return false;
-        })) {
-            return callback(null, true);
-        } else {
-            console.warn(`CORS: Origin ${origin} not allowed by policy.`);
-            return callback(new Error(`Origin ${origin} not allowed by CORS`));
-        }
-    },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'idToken'],
-    credentials: true,
-    optionsSuccessStatus: 204
+  origin: (
+    origin: string | undefined,
+    callback: (err: Error | null, allow?: boolean) => void
+  ) => {
+    if (!origin) {
+      return callback(null, true);
+    }
+    if (allowedOrigins.some((allowedOrigin) => {
+      if (typeof allowedOrigin === "string") {
+        return allowedOrigin === origin;
+      } else if (allowedOrigin instanceof RegExp) {
+        return allowedOrigin.test(origin);
+      }
+      return false;
+    })) {
+      return callback(null, true);
+    } else {
+      console.warn(`CORS: Origin ${origin} not allowed by policy.`);
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    }
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "X-Requested-With",
+    "idToken",
+  ],
+  credentials: true,
+  optionsSuccessStatus: 204,
 };
 
 export const configuredCors = cors(corsOptions);
+-----------------------------
+Found file: functions/src/firebaseInit.ts
+import * as admin from "firebase-admin";
+import * as dotenv from "dotenv";
+import {ServiceAccount} from "firebase-admin/lib/credential";
+
+dotenv.config();
+
+function loadServiceAccountFromEnv(): ServiceAccount | null {
+  const raw = process.env.SERVICE_ACCOUNT_JSON;
+  if (!raw) {
+    // console.warn("SERVICE_ACCOUNT_JSON not set.");
+    return null;
+  }
+
+  // Check if it looks like a JSON string already (starts with {)
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("{")) {
+    try {
+      // Attempt to clean escaped quotes/backslashes if present from certain env injectors
+      // e.g. "{\\"type\\"..." -> "{"type"..."
+      // But first, try parsing strictly.
+      return JSON.parse(trimmed) as ServiceAccount;
+    } catch (e1) {
+      console.warn("Direct JSON parse failed, attempting to clean string...", e1);
+      try {
+        // Simple cleanup for common escaping issues
+        const cleaned = trimmed.replace(/\\\"/g, "\"").replace(/\\ /g, " ");
+        return JSON.parse(cleaned) as ServiceAccount;
+      } catch (e2) {
+        console.error("Failed to parse raw SERVICE_ACCOUNT_JSON:", e2);
+      }
+    }
+  }
+
+  // Fallback: Attempt Base64 decoding
+  try {
+    const decoded = atob(raw);
+    return JSON.parse(decoded) as ServiceAccount;
+  } catch (error) {
+    console.error("Error parsing/decoding SERVICE_ACCOUNT_JSON:", error);
+    return null;
+  }
+}
+
+const serviceAccount: ServiceAccount | null = loadServiceAccountFromEnv();
+
+if (!admin.apps.length) {
+  if (serviceAccount) {
+    try {
+      admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount),
+        databaseURL: "https://knex-client24.firebaseio.com",
+      });
+      console.log("Firebase Admin initialized with Service Account.");
+    } catch (e) {
+      console.error("Failed to init with service account, falling back to default:", e);
+      admin.initializeApp();
+    }
+  } else {
+    admin.initializeApp();
+    console.log("Firebase Admin initialized with Default Credentials.");
+  }
+}
+
+export const app = admin.app();
+export const auth = admin.auth();
+export const db = admin.firestore();
+export {admin};
+-----------------------------
+Found file: functions/src/logging.ts
+
+import {logger, LogLevel} from "./logger";
+import {Trace} from "./tracer";
+
+/**
+ * Logs a message with a specified log level.
+ *
+ * @param level - The log level (e.g., LogLevel.INFO).
+ * @param message - The message to log.
+ * @param data - Optional data to include in the log.
+ * @param trace - Optional trace information to include in the log.
+ */
+export function log(level: LogLevel, message: string, data?: unknown, trace?: unknown) {
+  const logData = {
+    ...(typeof data === "object" && data !== null ? data : {data}),
+    ...(trace ? {trace} : {}),
+  };
+
+  switch (level) {
+  case LogLevel.ERROR:
+    logger.error(message, data instanceof Error ? data : undefined, logData);
+    break;
+  case LogLevel.WARN:
+    logger.warn(message, logData);
+    break;
+  case LogLevel.INFO:
+    logger.info(message, logData);
+    break;
+  case LogLevel.DEBUG:
+    logger.debug(message, logData);
+    break;
+  }
+}
+
+/**
+ * Creates a new trace for a function call.
+ *
+ * @param name - The name of the function being traced.
+ * @return A new Trace instance.
+ */
+export function startTrace(name: string): Trace {
+  return new Trace(name);
+}
+
+export {LogLevel};
 -----------------------------
 Found file: functions/src/mail.ts
 

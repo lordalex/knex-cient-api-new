@@ -4,6 +4,8 @@ This project is a backend for KNEX, built with TypeScript and deployed as a Goog
 
 The project is configured to use two Firebase codebases: `default` and `knex-api24`.
 
+The `openapi_new.json` file has been updated to include detailed descriptions for parameters and responses, as well as examples for many of the endpoints.
+
 ## Building and Running
 
 All commands should be run from the `functions` directory.
