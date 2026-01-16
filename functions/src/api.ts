@@ -45,6 +45,7 @@ const OPENAPI_ENDPOINTS = [
   "createTicketForAttendant",
   "createUser",
   "createUserClient",
+  "deleteUserClient",
   "generate-car-details",
   "generatePINandticket",
   "generateReport",
@@ -66,14 +67,17 @@ const OPENAPI_ENDPOINTS = [
   "getTipsForAdmin",
   "getUser",
   "getUserByEmail",
+  "getUserClient",
   "getUserProfileByEmail",
   "getUsersForCompany",
   "insert",
   "linkUserClientToTicketByProvisionalPIN",
+  "listUserClients",
   "migrateData",
   "registerAttendant",
   "search",
   "searchUser",
+  "searchUserClient",
   "setCarLocation",
   "setKeysLocation",
   "setTicketStatus",
@@ -89,6 +93,7 @@ const OPENAPI_ENDPOINTS = [
   "updateCompany",
   "updateLocation",
   "updateUser",
+  "updateUserClient",
 ];
 
 const ENDPOINT_ALIASES: Record<string, string> = {
@@ -100,6 +105,12 @@ const ENDPOINT_ALIASES: Record<string, string> = {
   linkUserClientToProvisionalTicket: "linkUserClientToTicketByProvisionalPIN",
   linkUserClientToTicketByProvisionalPIN:
     "linkUserClientToTicketByProvisionalPIN",
+  clients: "listUserClients",
+  client: "getUserClient",
+  createClient: "createUserClient",
+  updateClient: "updateUserClient",
+  deleteClient: "deleteUserClient",
+  searchClients: "searchUserClient",
 };
 
 const CASUAL_ENDPOINTS = [
@@ -353,16 +364,15 @@ const htmlServerImplementation = async (
         };
       }
 
+    } else if (targetEndpoint === "searchUser" || targetEndpoint === "searchUserClient") {
+      const criteria = { ...requestPayload };
+      delete criteria.idToken;
+      apiResponse = await makeKnexApiRequest(
+        "searchUserClient", // Correct endpoint
+        "POST",
+        { searchCriteria: criteria },
+      );
     } else if (OPENAPI_ENDPOINTS.includes(targetEndpoint)) {
-      if (endpoint == "searchUser") {
-        const criteria = { ...requestPayload };
-        delete criteria.idToken;
-        requestPayload = {
-          modelName: "UserClient",
-          searchCriteria: criteria
-        };
-      }
-
       const payloadToSend = { ...requestPayload };
       delete payloadToSend.idToken; // Redundant for searchUser but safe for others
       if (payloadToSend.data && typeof payloadToSend.data === 'object') {
