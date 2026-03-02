@@ -2,11 +2,12 @@ export enum LogLevel {
     ERROR = 0,
     WARN = 1,
     INFO = 2,
-    DEBUG = 3, // Verbosity Level 4
+    DEBUG = 3,
+    VERBOSE = 4,
   }
 
 // Set the current log level to DEBUG for Verbosity Level 4
-const CURRENT_LOG_LEVEL: LogLevel = LogLevel.DEBUG;
+const CURRENT_LOG_LEVEL: LogLevel = LogLevel.VERBOSE;
 
 class Logger {
   private log(level: LogLevel, message: string, data?: unknown) {
@@ -46,6 +47,10 @@ class Logger {
 
   public debug(message: string, data?: unknown) {
     this.log(LogLevel.DEBUG, message, data);
+  }
+
+  public verbose(message: string, data?: unknown) {
+    this.log(LogLevel.VERBOSE, message, data);
   }
 }
 

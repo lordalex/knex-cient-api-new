@@ -1,0 +1,325 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "KNEX Valet Attendant API",
+    "version": "1.0.0",
+    "description": "This API is designed for valet attendants using the KNEX platform. It provides endpoints for managing valet tickets and related tasks."
+  },
+  "servers": [
+    {
+      "url": "https://api.knex-app.xyz/api",
+      "description": "Production API server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "A Firebase Authentication ID token for an attendant must be provided as a Bearer token."
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "Ticket": {
+        "type": "object",
+        "description": "Represents a valet ticket.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the ticket. Read-only.",
+            "example": "00058377-44D2-44BA-BC6F-94A9A6B6926D",
+            "readOnly": true
+          },
+          "ticket_number": {
+            "type": "string",
+            "description": "The human-readable ticket number.",
+            "example": "125605"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the ticket.",
+            "enum": ["Arrival", "Parked", "Processing-Departure", "Complete", "Canceled"],
+            "example": "Arrival"
+          },
+          "companyId": {
+            "type": "string",
+            "description": "The ID of the company this ticket belongs to.",
+            "example": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63"
+          },
+          "user_client": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The ID of the client associated with the ticket."
+              }
+            },
+            "example": { "id": "9BDE7B1F-F508-47E3-920C-531445B110EF" }
+          },
+          "vehicle": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The ID of the vehicle associated with the ticket."
+              }
+            },
+            "example": { "id": "5A088100-0584-49B6-BA50-0785A97BD532" }
+          },
+          "parkingSpace": {
+            "type": "string",
+            "description": "The parking space where the vehicle is located.",
+            "example": "A6"
+          },
+          "lockerSpace": {
+            "type": "string",
+            "description": "The locker space where the vehicle keys are stored.",
+            "example": "L6"
+          }
+        },
+        "required": ["status", "companyId", "user_client", "vehicle"]
+      },
+      "CrudResult": {
+        "type": "object",
+        "description": "Standard response for create, update, and delete operations.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the affected resource."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the operation was successful."
+          },
+          "message": {
+            "type": "string",
+            "description": "A message describing the result of the operation."
+          }
+        },
+        "example": {
+          "id": "00058377-44D2-44BA-BC6F-94A9A6B6926D",
+          "success": true,
+          "message": "Ticket created successfully."
+        }
+      }
+    }
+  },
+  "paths": {
+    "/createTicket": {
+      "post": {
+        "summary": "Create a new valet ticket",
+        "description": "An attendant checks in a new vehicle and creates a ticket for it.",
+        "operationId": "createTicket",
+        "security": [{"bearerAuth": []}, {"ApiKeyAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string",
+                    "description": "Firebase authentication token of the attendant."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/Ticket"
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "idToken": "your_firebase_id_token",
+                    "data": {
+                      "status": "Arrival",
+                      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+                      "user_client": { "id": "9BDE7B1F-F508-47E3-920C-531445B110EF" },
+                      "vehicle": { "id": "5A088100-0584-49B6-BA50-0785A97BD532" },
+                      "parkingSpace": "A6",
+                      "lockerSpace": "L6"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrudResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getTicketByPIN": {
+      "post": {
+        "summary": "Get ticket by PIN",
+        "description": "Retrieves ticket details using a PIN, typically when a customer returns to pick up their vehicle.",
+        "operationId": "getTicketByPIN",
+        "security": [{"bearerAuth": []}, {"ApiKeyAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string",
+                    "description": "Firebase authentication token."
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "pin": {
+                        "type": "string",
+                        "description": "The PIN associated with the ticket."
+                      }
+                    },
+                    "required": ["pin"]
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "idToken": "your_firebase_id_token",
+                    "data": {
+                      "pin": "351116"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getTicketList": {
+      "post": {
+        "summary": "Get list of tickets",
+        "description": "Retrieves a list of tickets, which can be filtered by status or other criteria. Useful for an attendant to see all active tickets.",
+        "operationId": "getTicketList",
+        "security": [{"bearerAuth": []}, {"ApiKeyAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string",
+                    "description": "Firebase authentication token."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A list of tickets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ticket"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/setTicketStatus": {
+      "post": {
+        "summary": "Update ticket status",
+        "description": "Updates the status of a specific ticket (e.g., from 'Parked' to 'Processing-Departure').",
+        "operationId": "setTicketStatus",
+        "security": [{"bearerAuth": []}, {"ApiKeyAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string",
+                    "description": "Firebase authentication token."
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "ticketId": {
+                        "type": "string",
+                        "description": "The ID of the ticket to update."
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "The new status for the ticket."
+                      }
+                    },
+                    "required": ["ticketId", "status"]
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "idToken": "your_firebase_id_token",
+                    "data": {
+                      "ticketId": "029CC91C-6ED6-4D75-A65A-F3D8E37E3C25",
+                      "status": "Processing-Departure"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket status updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrudResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

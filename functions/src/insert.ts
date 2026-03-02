@@ -6,17 +6,17 @@ import {
   FilterResult,
   generateInferredFilters,
   loadOpenAPISpec,
-  getOpenApiSpec
+  getOpenApiSpec,
 } from "./inferred-filters";
 import {v4 as uuidv4} from "uuid";
 import {startTrace, log, LogLevel} from "./logging";
 import {
-    ErrorData, 
-    InsertedData, 
-    Status, 
-    DocumentData, 
-    OpenAPISchema,
-    isError 
+  ErrorData,
+  InsertedData,
+  Status,
+  DocumentData,
+  OpenAPISchema,
+  isError,
 } from "./types";
 
 const storage = new Storage();
@@ -107,22 +107,22 @@ export function getEnumForProperty(
     const schema = selectModel(modelName);
 
     if (!schema || !schema.properties || !schema.properties[propertyName]) {
-        log(LogLevel.ERROR, `Model or property not found: ${modelName}.${propertyName}`, {trace: trace.getStack()});
-        return undefined;
+      log(LogLevel.ERROR, `Model or property not found: ${modelName}.${propertyName}`, {trace: trace.getStack()});
+      return undefined;
     }
 
     const propertySchema = schema.properties[propertyName];
 
     if (propertySchema.enum) {
-        trace.push("Enum found", {enum: propertySchema.enum});
-        return propertySchema.enum;
+      trace.push("Enum found", {enum: propertySchema.enum});
+      return propertySchema.enum;
     } else {
-        trace.push("Enum not found");
-        return undefined;
-    }
-  } catch(e:any) {
-      log(LogLevel.ERROR, "Error getting enum", e, {trace: trace.getStack()});
+      trace.push("Enum not found");
       return undefined;
+    }
+  } catch (e:any) {
+    log(LogLevel.ERROR, "Error getting enum", e, {trace: trace.getStack()});
+    return undefined;
   }
 }
 
@@ -139,14 +139,14 @@ export async function checkUserType(userData: any) {
       throw new Error(`Missing required fields: ${missingFields.join(", ")}`);
     }
     if (userAttendantModel.properties) {
-        for (const field in userData) {
+      for (const field in userData) {
         if (Object.prototype.hasOwnProperty.call(userData, field)) {
-            log(LogLevel.DEBUG, "", {field, traceId: trace.traceId});
-            if (!(field in userAttendantModel.properties)) {
+          log(LogLevel.DEBUG, "", {field, traceId: trace.traceId});
+          if (!(field in userAttendantModel.properties)) {
             throw new Error(`Invalid field: ${field}`);
-            }
+          }
         }
-        }
+      }
     }
     trace.push("User data is valid");
     return userData;
@@ -165,7 +165,7 @@ export async function getTickets(
   const trace = startTrace("getTickets");
   let ticketData: DocumentData[] = [];
   log(LogLevel.DEBUG, "", {statusNullUser: statusNullUser.includes(status), status, traceId: trace.traceId});
-  
+
   if (statusNullUser.includes(status)) {
     trace.push("Searching for tickets with status", {status});
     const ticketDataResponse = await searchData("Ticket", {status});
@@ -196,35 +196,35 @@ export async function getTickets(
       if (isError(locationResponse)) {
         log(LogLevel.ERROR, "Error searching for location", locationResponse, {trace: trace.getStack()});
         return ticketElement;
-      } 
+      }
       const location = locationResponse as DocumentData[];
       if (location.length > 0) {
-          ticketElement.location = location;
+        ticketElement.location = location;
       } else {
-          ticketElement.location = "";
+        ticketElement.location = "";
       }
 
       const userAttendantResponse = await searchData("UserAttendant", {id: ticketElement.user_attendant.id});
       if (isError(userAttendantResponse)) {
-          log(LogLevel.ERROR, "Error searching for user attendant", userAttendantResponse, {trace: trace.getStack()});
-          return ticketElement;
+        log(LogLevel.ERROR, "Error searching for user attendant", userAttendantResponse, {trace: trace.getStack()});
+        return ticketElement;
       }
-      
+
       const userClientResponse = await searchData("UserClient", {id: ticketElement.user_client.id});
       if (isError(userClientResponse)) {
-          log(LogLevel.ERROR, "Error searching for user client", userClientResponse, {trace: trace.getStack()});
-          return ticketElement;
+        log(LogLevel.ERROR, "Error searching for user client", userClientResponse, {trace: trace.getStack()});
+        return ticketElement;
       }
 
       const userAttendant = userAttendantResponse as DocumentData[];
       const userClient = userClientResponse as DocumentData[];
-      
+
       if (userAttendant.length > 0) {
-          ticketElement.user_attendant = userAttendant;
-          ticketElement.user_client = userClient;
-          log(LogLevel.DEBUG, "Enriched ticket data", {id: ticketElement.id, traceId: trace.traceId});
+        ticketElement.user_attendant = userAttendant;
+        ticketElement.user_client = userClient;
+        log(LogLevel.DEBUG, "Enriched ticket data", {id: ticketElement.id, traceId: trace.traceId});
       } else {
-          ticketElement.location = "";
+        ticketElement.location = "";
       }
       return ticketElement;
     }));
@@ -234,56 +234,111 @@ export async function getTickets(
 
 export async function getLatestTicket(userClientEmail: string) {
   const trace = startTrace("getLatestTicket");
-  trace.push(`Searching for user client with email: ${userClientEmail}`);
-  const userClientResponse = await searchData("UserClient", {email: userClientEmail});
-  if (isError(userClientResponse)) {
-    log(LogLevel.ERROR, "Error searching for user client", userClientResponse, {trace: trace.getStack()});
-    return {error: userClientResponse.error, trace: trace.getStack()};
-  } else {
+  try {
+    trace.push(`Searching for user client with email: ${userClientEmail}`);
+    const userClientResponse = await searchData("UserClient", {
+      email: userClientEmail,
+    });
+    if (isError(userClientResponse)) {
+      log(
+        LogLevel.ERROR,
+        "Error searching for user client",
+        userClientResponse,
+        {trace: trace.getStack()}
+      );
+      return {error: userClientResponse.error, trace: trace.getStack()};
+    }
+
     const userClientData = userClientResponse as DocumentData[];
     if (userClientData.length === 0) {
       trace.push("User client not found");
-      return {error: "Client not Found", trace: trace.getStack()};
+      return {
+        error: `Client with email ${userClientEmail} not found`,
+        trace: trace.getStack(),
+      };
     }
     const userClient = userClientData[0];
     trace.push("User client found, searching for latest ticket", {userClient});
-    const ticketDataResponse = await searchData(
-        "Ticket",
-        {"status": "Arrival", "user_client.id": userClient.id}
-    );
+
+    const ticketDataResponse = await searchData("Ticket", {
+      status: "Arrival",
+      "user_client.id": userClient.id,
+    });
     if (isError(ticketDataResponse)) {
-        log(LogLevel.ERROR, "Error searching for ticket", ticketDataResponse, {trace: trace.getStack()});
-        return {error: ticketDataResponse.error, trace: trace.getStack()};
+      log(
+        LogLevel.ERROR,
+        "Error searching for ticket",
+        ticketDataResponse,
+        {trace: trace.getStack()}
+      );
+      return {error: ticketDataResponse.error, trace: trace.getStack()};
     }
+
     const ticketData = ticketDataResponse as DocumentData[];
     if (ticketData.length === 0) {
-        trace.push("No ticket found");
-        return ticketData;
+      trace.push("No ticket found");
+      return []; // Return empty array if no tickets found
     }
+
     trace.push(`Found ${ticketData.length} tickets, enriching data`);
-    const enrichedTickets = await Promise.all(ticketData.map(async (ticketElement)=>{
-        const locationResponse = await searchData("Location", {id: ticketElement.location.id});
-        if (isError(locationResponse)) return ticketElement;
-        
-        const location = locationResponse as DocumentData[];
-        if (location.length > 0) {
-            ticketElement.location = location;
-        } else {
-            ticketElement.location = "";
-        }
-        
-        const userAttendantResponse = await searchData("UserAttendant", {id: ticketElement.user_attendant.id});
-        if (isError(userAttendantResponse)) return ticketElement;
-        
-        const userAttendant = userAttendantResponse as DocumentData[];
-        if (userAttendant.length > 0) {
-            ticketElement.user_attendant = userAttendant;
-        } else {
-            ticketElement.location = "";
+    const enrichedTickets = await Promise.all(
+      ticketData.map(async (ticketElement) => {
+        try {
+          if (ticketElement.location && ticketElement.location.id) {
+            const locationResponse = await searchData("Location", {
+              id: ticketElement.location.id,
+            });
+            if (
+              !isError(locationResponse) &&
+              Array.isArray(locationResponse) &&
+              locationResponse.length > 0
+            ) {
+              ticketElement.location = locationResponse[0];
+            } else {
+              ticketElement.location = null;
+            }
+          }
+
+          if (ticketElement.user_attendant && ticketElement.user_attendant.id) {
+            const userAttendantResponse = await searchData("UserAttendant", {
+              id: ticketElement.user_attendant.id,
+            });
+            if (
+              !isError(userAttendantResponse) &&
+              Array.isArray(userAttendantResponse) &&
+              userAttendantResponse.length > 0
+            ) {
+              ticketElement.user_attendant = userAttendantResponse[0];
+            } else {
+              ticketElement.user_attendant = null;
+            }
+          }
+
+          // Enrich user_client as well, replacing the id with the full object
+          ticketElement.user_client = userClient;
+        } catch (e: any) {
+          log(
+            LogLevel.ERROR,
+            "Error enriching ticket data in getLatestTicket",
+            e,
+            {trace: trace.getStack(), ticketId: ticketElement.id}
+          );
+          // In case of error, nullify related fields to avoid sending partial/incorrect data
+          ticketElement.location = null;
+          ticketElement.user_attendant = null;
         }
         return ticketElement;
-    }));
+      })
+    );
     return enrichedTickets;
+  } catch (error: any) {
+    log(LogLevel.ERROR, "Critical error in getLatestTicket", error, {
+      trace: trace.getStack(),
+    });
+    return {
+      error: `An unexpected error occurred: ${error.message}`,
+      trace: trace.getStack(),
+    };
   }
 }
 
@@ -305,15 +360,15 @@ export async function searchData(
         log(LogLevel.ERROR, "Failed to parse searchCriteria:", parseError, {trace: trace.getStack()});
         return {
           error: "Invalid searchCriteria format. Expected a JSON string or object.",
-          trace: trace.getStack()
+          trace: trace.getStack(),
         };
       }
     }
     log(LogLevel.DEBUG, "Search Criteria:", {searchCriteria, traceId: trace.traceId});
-    
+
     let query: admin.firestore.Query = admin.firestore().collection(modelName);
     let docFetchedById: DocumentData | null = null;
-    
+
     if (searchCriteria.id) {
       trace.push(`Fetching document by ID: ${searchCriteria.id}`);
       const docRef = admin.firestore().collection(modelName).doc(searchCriteria.id);
@@ -329,7 +384,7 @@ export async function searchData(
         return [];
       }
     }
-    
+
     for (const field of Object.keys(searchCriteria)) {
       if (field !== "id") {
         const value =
@@ -339,7 +394,7 @@ export async function searchData(
         query = query.where(field, "==", value);
       }
     }
-    
+
     if (docFetchedById && Object.keys(searchCriteria).length > 1) {
       trace.push("Validating additional criteria for document fetched by ID");
       for (const field of Object.keys(searchCriteria)) {
@@ -361,7 +416,7 @@ export async function searchData(
       trace.push("Document matches all criteria", {doc: docFetchedById});
       return [docFetchedById];
     }
-    
+
     const snapshot = await query.get();
     const results = snapshot.docs.map((doc) => ({id: doc.id, ...doc.data()}));
     log(LogLevel.DEBUG, "Query Results:", {count: results.length, traceId: trace.traceId});
@@ -371,7 +426,7 @@ export async function searchData(
     if (error.message && error.message.includes("index")) {
       return {
         error: "The query requires a Firestore index. Please create the required index in the Firebase console.",
-        trace: trace.getStack()
+        trace: trace.getStack(),
       };
     }
     return {error: error.message, trace: trace.getStack()};
@@ -386,25 +441,25 @@ export async function insertData(
   try {
     await loadOpenAPISpec();
     const model = selectModel(modelName);
-    
+
     trace.push("Generating validation filters");
     const schemaFilter = generateInferredFilters(model);
-    
+
     const status: Status = {status: "VALID", result: "", message: ""};
     const docRefs: { [key: string]: admin.firestore.DocumentReference } = {};
-    
+
     // Generate ID
     const docRef = db.collection(modelName).doc();
-    
+
     // Auto-populate required system fields
     const now = new Date().toISOString();
     const dataWithSystemFields = {
-        created_at: now,
-        updated_at: now,
-        ...data,
-        id: docRef.id // Ensure ID is present in the object for validation
+      created_at: now,
+      updated_at: now,
+      ...data,
+      id: docRef.id, // Ensure ID is present in the object for validation
     };
-    
+
     if (schemaFilter) {
       trace.push("Applying schema filter to data with ID and system fields");
       const result = schemaFilter(dataWithSystemFields) as FilterResult;
@@ -415,14 +470,14 @@ export async function insertData(
         return {error: result.error, trace: trace.getStack()};
       }
     } else {
-        trace.push("No specific filter generated, proceeding");
+      trace.push("No specific filter generated, proceeding");
     }
 
     trace.push("Inserting data into Firestore", {id: docRef.id});
     await docRef.set(dataWithSystemFields);
     docRefs[modelName] = docRef;
     trace.push(`Document written with ID: ${docRef.id}`);
-    
+
     return {data: dataWithSystemFields, status, docRefs};
   } catch (e: any) {
     log(LogLevel.ERROR, "Error adding document: ", e, {trace: trace.getStack()});
@@ -437,26 +492,26 @@ export async function updateData(
   const trace = startTrace(`updateData: ${modelName}`);
   try {
     await loadOpenAPISpec();
-    
+
     const status: Status = {status: "VALID", result: "", message: ""};
     if (!data.id) {
-        log(LogLevel.ERROR, "Missing 'id' field for the update operation", {trace: trace.getStack()});
-        return {error: "Missing 'id' field for the update operation", trace: trace.getStack()};
+      log(LogLevel.ERROR, "Missing 'id' field for the update operation", {trace: trace.getStack()});
+      return {error: "Missing 'id' field for the update operation", trace: trace.getStack()};
     }
-    
+
     // Auto-populate updated_at
     const dataWithTimestamp = {
-        updated_at: new Date().toISOString(),
-        ...data
+      updated_at: new Date().toISOString(),
+      ...data,
     };
-    
+
     const docRef = db.collection(modelName).doc(data.id);
     trace.push(`Updating document with ID: ${data.id}`, {dataWithTimestamp});
     await docRef.set(dataWithTimestamp, {merge: true});
     status.result = "Document updated successfully";
     status.message = `Document with ID ${data.id} was updated.`;
     trace.push("Document updated successfully");
-    
+
     return {
       data: dataWithTimestamp,
       status,
@@ -465,8 +520,8 @@ export async function updateData(
   } catch (errorUpdating: any) {
     log(LogLevel.ERROR, "Error updating document:", errorUpdating, {trace: trace.getStack()});
     return {
-        error: "Failed to update the document " + errorUpdating.toString(), 
-        trace: trace.getStack()
+      error: "Failed to update the document " + errorUpdating.toString(),
+      trace: trace.getStack(),
     };
   }
 }
@@ -477,7 +532,8 @@ export const insertDataFunction = functions.https.onRequest(async (req, res) => 
     await loadOpenAPISpec();
     const {modelName, data} = req.body;
     trace.push("Request received", {modelName, data});
-    
+    log(LogLevel.VERBOSE, "insertDataFunction called", {modelName, data, traceId: trace.traceId});
+
     if (!modelName || !data) {
       log(LogLevel.WARN, "Missing modelName or data in request body", {traceId: trace.traceId});
       res.status(400).json(
@@ -503,37 +559,6 @@ export const insertDataFunction = functions.https.onRequest(async (req, res) => 
   }
 });
 
-export const searchDataFunction = functions.https.onRequest(async (req, res) => {
-  const trace = startTrace("searchDataFunction");
-  try {
-    await loadOpenAPISpec();
-    const {modelName, searchCriteria} = req.body;
-    trace.push("Request received", {modelName, searchCriteria});
-    
-    if (!modelName || !searchCriteria) {
-      log(LogLevel.WARN, "Missing modelName or searchCriteria in request body", {traceId: trace.traceId});
-      res.status(400).json(
-        {error: "modelName and searchCriteria are required in the request body", trace: trace.getStack()}
-      );
-      return;
-    }
-    const result = await searchData(modelName, searchCriteria);
-    if (!Array.isArray(result) && isError(result)) {
-        res.status(400).json(result);
-        return;
-    }
-
-    trace.push("Search completed successfully");
-    res.status(200).json({
-      message: "Search completed successfully",
-      result: result,
-    });
-  } catch (error: any) {
-    log(LogLevel.ERROR, "Error in searchDataFunction: ", error, {trace: trace.getStack()});
-    res.status(500).json({error: "Internal server error", trace: trace.getStack()});
-  }
-});
-
 export async function setParked(
   id: string,
   image: string,
@@ -546,7 +571,7 @@ export async function setParked(
     let uploadImage = {};
     try {
       trace.push("Uploading image");
-      uploadImage = image; 
+      uploadImage = image;
       log(LogLevel.DEBUG, "Image uploaded", {uploadImage, traceId: trace.traceId});
     } catch (erroruploading: any) {
       log(LogLevel.ERROR, "Error uploading image", erroruploading, {trace: trace.getStack()});
@@ -607,7 +632,7 @@ export async function associatePinToTicket(
               trace.push("Ticket not found");
               return {error: `Ticket with id ${ticketId} not found`, trace: trace.getStack()};
             }
-            
+
             const userDataResponse = await searchData("UserClient", {id: pinRecord[0].id});
             if (isError(userDataResponse)) return userDataResponse;
             const userData = userDataResponse as DocumentData[];
@@ -644,7 +669,7 @@ export async function generateTicketData(
   const trace = startTrace("generateTicketData");
   await loadOpenAPISpec();
   const now = new Date();
-  
+
   trace.push(`Searching for user client with email: ${userEmail}`);
   const userClientResponse = await searchData("UserClient", {email: userEmail});
   let userClientId = null;

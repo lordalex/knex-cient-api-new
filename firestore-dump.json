@@ -1,0 +1,4547 @@
+{
+  "ApiKey": [
+    {
+      "id": "651fb8fb-c38a-45fa-aa26-df4fde85058e",
+      "key": "9ddb2411c5a771c798742ed50a198635d6b514c05270ddabe76f1e5f91d8391d",
+      "userId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "userEmail": "la@lordalexand.co",
+      "role": "BUSINESS_OWNER",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "status": "ACTIVE",
+      "description": "Generated via bash wrapper",
+      "createdAt": {
+        "_seconds": 1764796805,
+        "_nanoseconds": 431000000
+      },
+      "lastUsedAt": null
+    }
+  ],
+  "BusinessProfile": [
+    {
+      "id": "9idLisxaTUUVcjmVOyx6Ff4R1Jb2",
+      "email": "owner2@parkingsolutions.com",
+      "firstname": "Jane",
+      "lastname": "Smith",
+      "role": "BUSINESS_OWNER",
+      "companyId": "9idLisxaTUUVcjmVOyx6Ff4R1Jb2",
+      "companyName": "Parking Solutions LLC",
+      "companyAddress": "456 Oak Ave, Otherville, USA",
+      "companyPhone": "555-987-6543",
+      "createdAt": {
+        "_seconds": 1761952258,
+        "_nanoseconds": 654000000
+      },
+      "updatedAt": {
+        "_seconds": 1761952258,
+        "_nanoseconds": 654000000
+      }
+    },
+    {
+      "id": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "firstname": "John",
+      "lastname": "Doe",
+      "role": "BUSINESS_OWNER",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "companyName": "Valet Pros Inc.",
+      "companyAddress": "123 Main St, Anytown, USA",
+      "companyPhone": "555-123-4567",
+      "createdAt": {
+        "_seconds": 1761952257,
+        "_nanoseconds": 118000000
+      },
+      "updatedAt": {
+        "_seconds": 1761952257,
+        "_nanoseconds": 118000000
+      },
+      "email": "la@lordalexand.co"
+    }
+  ],
+  "Company": [
+    {
+      "id": "9idLisxaTUUVcjmVOyx6Ff4R1Jb2",
+      "name": "Parking Solutions LLC",
+      "address": "456 Oak Ave, Otherville, USA",
+      "phone": "555-987-6543",
+      "ownerId": "9idLisxaTUUVcjmVOyx6Ff4R1Jb2",
+      "createdAt": {
+        "_seconds": 1761952258,
+        "_nanoseconds": 654000000
+      },
+      "updatedAt": {
+        "_seconds": 1761952258,
+        "_nanoseconds": 654000000
+      }
+    },
+    {
+      "id": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "name": "Valet Pros Inc.",
+      "address": "123 Main St, Anytown, USA",
+      "phone": "555-123-4567",
+      "ownerId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1761952257,
+        "_nanoseconds": 118000000
+      },
+      "updatedAt": {
+        "_seconds": 1761952257,
+        "_nanoseconds": 118000000
+      }
+    }
+  ],
+  "CompanyRole": [
+    {
+      "id": "1tmH81alxYLbfJX8XHrK",
+      "role_name": "UserBusiness",
+      "access_type": "BOTH",
+      "permissions": "{Users, Tickets}"
+    }
+  ],
+  "Location": [
+    {
+      "id": "2bzPArq5SQmcMji2AGHU",
+      "name": "Airport Lot",
+      "address": "500 Aviation Way",
+      "companyId": "9idLisxaTUUVcjmVOyx6Ff4R1Jb2"
+    },
+    {
+      "id": "M08BFSFoFRqbspTZdJs0",
+      "name": "Airport Lot",
+      "address": "500 Aviation Way",
+      "companyId": "9idLisxaTUUVcjmVOyx6Ff4R1Jb2"
+    },
+    {
+      "id": "fpyOo8sHXzMvTvDZyyJR",
+      "name": "Downtown Garage",
+      "address": "100 City Center",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63"
+    },
+    {
+      "id": "van3zKFFIoEOlxfZlLfJ",
+      "name": "Downtown Garage",
+      "address": "100 City Center",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63"
+    }
+  ],
+  "Ticket": [
+    {
+      "id": "00058377-44D2-44BA-BC6F-94A9A6B6926D",
+      "ticket_number": "125605",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "9BDE7B1F-F508-47E3-920C-531445B110EF"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "5A088100-0584-49B6-BA50-0785A97BD532"
+      },
+      "parkingSpace": "A6",
+      "lockerSpace": "L6",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "029CC91C-6ED6-4D75-A65A-F3D8E37E3C25",
+      "ticket_number": "131244",
+      "status": "Parked",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "4DC854CE-B536-4B33-AF11-720356E33F6D"
+      },
+      "parkingSpace": "A14",
+      "lockerSpace": "L14",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "2B3F66B3-7A5D-443C-81F8-5E13C42807DB",
+      "ticket_number": "113902",
+      "status": "Parked",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "59B3D70F-0882-4546-906E-78BF1AE0645D"
+      },
+      "user_attendant": {
+        "id": "34C6D554-36A4-4817-B3DC-7F46105F0935"
+      },
+      "vehicle": {
+        "id": "C40C8F8A-B2D6-4EBB-928A-DFB2410EBE19"
+      },
+      "parkingSpace": "A0",
+      "lockerSpace": "L0",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "3EBBD4E1-7C13-49E2-8BDC-03B7AD5D4AC8",
+      "ticket_number": "129443",
+      "status": "Processing-Departure",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "73760AAB-7810-419C-8EB3-267598DBEACC"
+      },
+      "user_attendant": {
+        "id": "F48AB64D-CE34-487E-80BA-5749C6EC75D2"
+      },
+      "vehicle": {
+        "id": "8D4AAC51-55F4-45A7-98D8-ACFEA118970D"
+      },
+      "parkingSpace": "A8",
+      "lockerSpace": "L8",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "6710D85C-0760-49A4-897E-4A4761DE77BD",
+      "ticket_number": "100790",
+      "status": "Parked",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A"
+      },
+      "user_attendant": {
+        "id": "F48AB64D-CE34-487E-80BA-5749C6EC75D2"
+      },
+      "vehicle": {
+        "id": "4D8C9E76-2394-4694-BB6D-2A89CDF860D6"
+      },
+      "parkingSpace": "A9",
+      "lockerSpace": "L9",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "6E9AAEBC-769B-40B1-8C37-E98DC3405995",
+      "ticket_number": "108600",
+      "status": "Arrival",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "9BDE7B1F-F508-47E3-920C-531445B110EF"
+      },
+      "user_attendant": {
+        "id": "F48AB64D-CE34-487E-80BA-5749C6EC75D2"
+      },
+      "vehicle": {
+        "id": "539BC90C-A7C6-4562-B98D-E785A16D7535"
+      },
+      "parkingSpace": "A11",
+      "lockerSpace": "L11",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "7DBB3A5B-B881-4368-8071-9EF3796E50B7",
+      "ticket_number": "125939",
+      "status": "Arrival",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "73760AAB-7810-419C-8EB3-267598DBEACC"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "E5196D4F-0C3C-413D-B736-7EFDEB32F6B1"
+      },
+      "parkingSpace": "A3",
+      "lockerSpace": "L3",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "A0D178C4-CBA2-4AE5-9EC0-FA3C99DA96B6",
+      "ticket_number": "123883",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3"
+      },
+      "user_attendant": {
+        "id": "F48AB64D-CE34-487E-80BA-5749C6EC75D2"
+      },
+      "vehicle": {
+        "id": "8347EEAE-0FAF-43B3-A3C2-471B643F1AF9"
+      },
+      "parkingSpace": "A12",
+      "lockerSpace": "L12",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "B023D8C2-6765-4133-A61B-B3C40CDC4E72",
+      "ticket_number": "115680",
+      "status": "Arrival",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "9BDE7B1F-F508-47E3-920C-531445B110EF"
+      },
+      "user_attendant": {
+        "id": "34C6D554-36A4-4817-B3DC-7F46105F0935"
+      },
+      "vehicle": {
+        "id": "58F5A8BD-CB71-4385-BAE4-59A55AA0EAE8"
+      },
+      "parkingSpace": "A1",
+      "lockerSpace": "L1",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "D3459194-5172-4C27-BADE-8BC8239CFF3F",
+      "ticket_number": "112716",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "73760AAB-7810-419C-8EB3-267598DBEACC"
+      },
+      "user_attendant": {
+        "id": "34C6D554-36A4-4817-B3DC-7F46105F0935"
+      },
+      "vehicle": {
+        "id": "88FAECF5-A9FA-40AD-A310-4A292C82BB15"
+      },
+      "parkingSpace": "A13",
+      "lockerSpace": "L13",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "DD981CB3-BB83-45D2-9E7C-658EE650892E",
+      "ticket_number": "123765",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "59B3D70F-0882-4546-906E-78BF1AE0645D"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "6D378B4F-832F-4F11-9982-A1FA48B1F4CD"
+      },
+      "parkingSpace": "A10",
+      "lockerSpace": "L10",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "DE678383-870C-4D4A-A06B-26A188027E92",
+      "ticket_number": "112956",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "42A81106-176E-4F7C-BF4D-40240DFD5957"
+      },
+      "parkingSpace": "A7",
+      "lockerSpace": "L7",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "EBAADF29-1B98-45D2-9C55-B569BD1A2945",
+      "ticket_number": "107796",
+      "status": "Processing-Departure",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "B9EE120F-FE64-4251-9E65-0DACAF89D294"
+      },
+      "parkingSpace": "A4",
+      "lockerSpace": "L4",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "FEB9E01B-7331-4111-A5B3-D3E5ACC1868B",
+      "ticket_number": "125582",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "4B5F43AC-9930-4CDA-A4B1-51A3C117FC9F"
+      },
+      "parkingSpace": "A2",
+      "lockerSpace": "L2",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "FED7CE37-F25A-4522-8789-19433D08D9E3",
+      "ticket_number": "106513",
+      "status": "Complete",
+      "companyId": "0a7e7082-1405-4b47-a37a-11c75128c7f7",
+      "user_client": {
+        "id": "59B3D70F-0882-4546-906E-78BF1AE0645D"
+      },
+      "user_attendant": {
+        "id": "F0426A05-6449-4239-90A4-89A6A4AF66DD"
+      },
+      "vehicle": {
+        "id": "9EEDCB7D-9A43-4D33-8D9A-FAF7FE840B24"
+      },
+      "parkingSpace": "A5",
+      "lockerSpace": "L5",
+      "createdAt": "2025-11-02T20:03:04Z",
+      "updatedAt": "2025-11-02T20:03:04Z",
+      "location": {
+        "_firestore": {
+          "projectId": "knex-attendant-25"
+        },
+        "_path": {
+          "segments": [
+            "Location",
+            "van3zKFFIoEOlxfZlLfJ"
+          ]
+        },
+        "_converter": {}
+      }
+    },
+    {
+      "id": "rqhimDpeyuK3EXCv9H8Q",
+      "provisionalPIN": "351116",
+      "createdBy": "la+att3@lordalexand.co",
+      "createdAt": {
+        "_seconds": 1764442911,
+        "_nanoseconds": 725000000
+      },
+      "updatedAt": {
+        "_seconds": 1764442911,
+        "_nanoseconds": 725000000
+      }
+    }
+  ],
+  "User": [
+    {
+      "id": "8EHEadEPK4zrYWgpX1qZ",
+      "email": "la+attendant@lordalexand.co",
+      "lastName": "Leon",
+      "phoneNumber": "5142950724",
+      "role": "ATTENDANT",
+      "createdBy": "la@lordalexand.co",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1764345186,
+        "_nanoseconds": 489000000
+      },
+      "firstName": "LordAlex_Att",
+      "updatedAt": {
+        "_seconds": 1764345435,
+        "_nanoseconds": 140000000
+      }
+    },
+    {
+      "id": "DdCqigdOBEECRFmbAp3S",
+      "email": "la+attendand2@lordalexand.co",
+      "firstName": "LordAlex_att2",
+      "lastName": "Leon",
+      "phoneNumber": "5142950724",
+      "role": "ATTENDANT",
+      "uid": "xCwjifwiJyUUl3PT5grwT2GUpyn2",
+      "createdBy": "la@lordalexand.co",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1764392988,
+        "_nanoseconds": 624000000
+      },
+      "updatedAt": {
+        "_seconds": 1764392988,
+        "_nanoseconds": 624000000
+      }
+    },
+    {
+      "id": "OjI5DJYkXlyhCg2OYwmW",
+      "email": "la+att3@lordalexand.co",
+      "firstName": "la",
+      "lastName": "att3",
+      "phoneNumber": "0919208908398291",
+      "role": "ATTENDANT",
+      "createdBy": "la@lordalexand.co",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1764442771,
+        "_nanoseconds": 181000000
+      },
+      "updatedAt": {
+        "_seconds": 1764442771,
+        "_nanoseconds": 181000000
+      }
+    },
+    {
+      "id": "lj8vRxXa7ZROwrkJjjlR",
+      "email": "gassahara@hotmail.com",
+      "firstName": "Gerardo rojas",
+      "lastName": "Rojas",
+      "phoneNumber": "12345678912",
+      "role": "ADMIN",
+      "createdBy": "la@lordalexand.co",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1762001930,
+        "_nanoseconds": 420000000
+      },
+      "updatedAt": {
+        "_seconds": 1762001930,
+        "_nanoseconds": 420000000
+      }
+    },
+    {
+      "id": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "role": "BUSINESS_OWNER",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1761952257,
+        "_nanoseconds": 118000000
+      },
+      "updatedAt": {
+        "_seconds": 1761952257,
+        "_nanoseconds": 118000000
+      },
+      "email": "la@lordalexand.co",
+      "firstName": "LordAlex",
+      "lastName": "Leon"
+    },
+    {
+      "id": "yJNwlsD9bXYZVGlfUsI0",
+      "email": "gassahara+01@gmail.com",
+      "firstName": "G",
+      "lastName": "H",
+      "phoneNumber": "01234567890",
+      "role": "ATTENDANT",
+      "uid": "aum9bU97izXnwKS1ri222doaSHg1",
+      "createdBy": "la@lordalexand.co",
+      "companyId": "tFJf1DCm16Rt76ujwGZ7pmQ1YL63",
+      "createdAt": {
+        "_seconds": 1764360956,
+        "_nanoseconds": 24000000
+      },
+      "updatedAt": {
+        "_seconds": 1764360956,
+        "_nanoseconds": 24000000
+      }
+    }
+  ],
+  "UserAttendant": [
+    {
+      "id": "JRCP9ezFbTbltTKFlEXp",
+      "user": {
+        "id": "8EHEadEPK4zrYWgpX1qZ"
+      },
+      "location": {
+        "id": "fpyOo8sHXzMvTvDZyyJR"
+      },
+      "createdBy": "la@lordalexand.co",
+      "createdAt": {
+        "_seconds": 1764392310,
+        "_nanoseconds": 25000000
+      },
+      "updatedAt": {
+        "_seconds": 1764392310,
+        "_nanoseconds": 25000000
+      }
+    },
+    {
+      "id": "ehZ5hIar4taDi86zXqNT",
+      "user": {
+        "id": "yJNwlsD9bXYZVGlfUsI0"
+      },
+      "location": {
+        "id": "fpyOo8sHXzMvTvDZyyJR"
+      },
+      "createdBy": "la@lordalexand.co",
+      "createdAt": {
+        "_seconds": 1764369223,
+        "_nanoseconds": 397000000
+      },
+      "updatedAt": {
+        "_seconds": 1764369223,
+        "_nanoseconds": 397000000
+      }
+    },
+    {
+      "id": "vbmfMhi3hpohDZsiHdIk",
+      "user": {
+        "id": "DdCqigdOBEECRFmbAp3S"
+      },
+      "location": {
+        "id": "fpyOo8sHXzMvTvDZyyJR"
+      },
+      "createdBy": "la@lordalexand.co",
+      "createdAt": {
+        "_seconds": 1764393102,
+        "_nanoseconds": 991000000
+      },
+      "updatedAt": {
+        "_seconds": 1764393102,
+        "_nanoseconds": 991000000
+      }
+    }
+  ],
+  "UserClient": [
+    {
+      "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A",
+      "email": "client4@example.com",
+      "firstName": "Patricia",
+      "lastName": "Williams",
+      "phoneNumber": "+15551001004"
+    },
+    {
+      "id": "59B3D70F-0882-4546-906E-78BF1AE0645D",
+      "email": "client0@example.com",
+      "firstName": "Susan",
+      "lastName": "Smith",
+      "phoneNumber": "+15551001000"
+    },
+    {
+      "id": "73760AAB-7810-419C-8EB3-267598DBEACC",
+      "email": "client3@example.com",
+      "firstName": "Peter",
+      "lastName": "Taylor",
+      "phoneNumber": "+15551001003"
+    },
+    {
+      "id": "9BDE7B1F-F508-47E3-920C-531445B110EF",
+      "email": "client1@example.com",
+      "firstName": "Patricia",
+      "lastName": "Williams",
+      "phoneNumber": "+15551001001"
+    },
+    {
+      "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3",
+      "email": "client2@example.com",
+      "firstName": "Peter",
+      "lastName": "Moore",
+      "phoneNumber": "+15551001002"
+    }
+  ],
+  "VehicleData": [
+    {
+      "id": "42A81106-176E-4F7C-BF4D-40240DFD5957",
+      "user_client": {
+        "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3"
+      },
+      "vehicle_make": "Tesla",
+      "vehicle_model": "F-150",
+      "vehicle_year": "2018",
+      "license_plate": "",
+      "color": "Blue"
+    },
+    {
+      "id": "4B5F43AC-9930-4CDA-A4B1-51A3C117FC9F",
+      "user_client": {
+        "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3"
+      },
+      "vehicle_make": "Mercedes",
+      "vehicle_model": "F-150",
+      "vehicle_year": "2021",
+      "license_plate": "B",
+      "color": "Red"
+    },
+    {
+      "id": "4D8C9E76-2394-4694-BB6D-2A89CDF860D6",
+      "user_client": {
+        "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A"
+      },
+      "vehicle_make": "Honda",
+      "vehicle_model": "Model 3",
+      "vehicle_year": "2018",
+      "license_plate": "J",
+      "color": "Blue"
+    },
+    {
+      "id": "4DC854CE-B536-4B33-AF11-720356E33F6D",
+      "user_client": {
+        "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A"
+      },
+      "vehicle_make": "Audi",
+      "vehicle_model": "X5",
+      "vehicle_year": "2019",
+      "license_plate": "",
+      "color": "Gray"
+    },
+    {
+      "id": "539BC90C-A7C6-4562-B98D-E785A16D7535",
+      "user_client": {
+        "id": "9BDE7B1F-F508-47E3-920C-531445B110EF"
+      },
+      "vehicle_make": "Tesla",
+      "vehicle_model": "Model 3",
+      "vehicle_year": "2023",
+      "license_plate": "",
+      "color": "Red"
+    },
+    {
+      "id": "58F5A8BD-CB71-4385-BAE4-59A55AA0EAE8",
+      "user_client": {
+        "id": "9BDE7B1F-F508-47E3-920C-531445B110EF"
+      },
+      "vehicle_make": "Ford",
+      "vehicle_model": "Camry",
+      "vehicle_year": "2018",
+      "license_plate": "3",
+      "color": "Gray"
+    },
+    {
+      "id": "5A088100-0584-49B6-BA50-0785A97BD532",
+      "user_client": {
+        "id": "9BDE7B1F-F508-47E3-920C-531445B110EF"
+      },
+      "vehicle_make": "Audi",
+      "vehicle_model": "Civic",
+      "vehicle_year": "2022",
+      "license_plate": "S",
+      "color": "Red"
+    },
+    {
+      "id": "6D378B4F-832F-4F11-9982-A1FA48B1F4CD",
+      "user_client": {
+        "id": "59B3D70F-0882-4546-906E-78BF1AE0645D"
+      },
+      "vehicle_make": "Tesla",
+      "vehicle_model": "Model 3",
+      "vehicle_year": "2022",
+      "license_plate": "",
+      "color": "Red"
+    },
+    {
+      "id": "8347EEAE-0FAF-43B3-A3C2-471B643F1AF9",
+      "user_client": {
+        "id": "CBEFB97D-5C77-4CC2-BD6A-D6D9D257FCE3"
+      },
+      "vehicle_make": "Toyota",
+      "vehicle_model": "C-Class",
+      "vehicle_year": "2018",
+      "license_plate": "",
+      "color": "Silver"
+    },
+    {
+      "id": "88FAECF5-A9FA-40AD-A310-4A292C82BB15",
+      "user_client": {
+        "id": "73760AAB-7810-419C-8EB3-267598DBEACC"
+      },
+      "vehicle_make": "Audi",
+      "vehicle_model": "Model 3",
+      "vehicle_year": "2021",
+      "license_plate": "",
+      "color": "White"
+    },
+    {
+      "id": "8D4AAC51-55F4-45A7-98D8-ACFEA118970D",
+      "user_client": {
+        "id": "73760AAB-7810-419C-8EB3-267598DBEACC"
+      },
+      "vehicle_make": "Toyota",
+      "vehicle_model": "X5",
+      "vehicle_year": "2018",
+      "license_plate": "",
+      "color": "Blue"
+    },
+    {
+      "id": "9EEDCB7D-9A43-4D33-8D9A-FAF7FE840B24",
+      "user_client": {
+        "id": "59B3D70F-0882-4546-906E-78BF1AE0645D"
+      },
+      "vehicle_make": "Ford",
+      "vehicle_model": "Camry",
+      "vehicle_year": "2020",
+      "license_plate": "",
+      "color": "Black"
+    },
+    {
+      "id": "B9EE120F-FE64-4251-9E65-0DACAF89D294",
+      "user_client": {
+        "id": "1D54B7D3-E7CA-4195-98F8-E9206FDE167A"
+      },
+      "vehicle_make": "Mercedes",
+      "vehicle_model": "Camry",
+      "vehicle_year": "2020",
+      "license_plate": "",
+      "color": "Silver"
+    },
+    {
+      "id": "C40C8F8A-B2D6-4EBB-928A-DFB2410EBE19",
+      "user_client": {
+        "id": "59B3D70F-0882-4546-906E-78BF1AE0645D"
+      },
+      "vehicle_make": "BMW",
+      "vehicle_model": "Camry",
+      "vehicle_year": "2023",
+      "license_plate": "",
+      "color": "Silver"
+    },
+    {
+      "id": "E5196D4F-0C3C-413D-B736-7EFDEB32F6B1",
+      "user_client": {
+        "id": "73760AAB-7810-419C-8EB3-267598DBEACC"
+      },
+      "vehicle_make": "BMW",
+      "vehicle_model": "X5",
+      "vehicle_year": "2019",
+      "license_plate": "T",
+      "color": "Blue"
+    }
+  ],
+  "configuration": [
+    {
+      "id": "agent_config",
+      "openapi_spec": {
+        "components": {
+          "schemas": {
+            "AttendantCreation": {
+              "type": "object",
+              "required": [
+                "firstname",
+                "lastname",
+                "email",
+                "password",
+                "companyId",
+                "role"
+              ],
+              "properties": {
+                "companyId": {
+                  "type": "string"
+                },
+                "firstname": {
+                  "type": "string"
+                },
+                "password": {
+                  "format": "password",
+                  "type": "string"
+                },
+                "role": {
+                  "default": "ATTENDANT",
+                  "type": "string",
+                  "enum": [
+                    "MANAGER",
+                    "ATTENDANT"
+                  ]
+                },
+                "email": {
+                  "format": "email",
+                  "type": "string"
+                },
+                "lastname": {
+                  "type": "string"
+                }
+              }
+            },
+            "Site": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            },
+            "Company": {
+              "x-label": "Company",
+              "menu": true,
+              "type": "object",
+              "required": [
+                "name",
+                "address",
+                "ownerId"
+              ],
+              "properties": {
+                "address": {
+                  "format": "textarea",
+                  "show": true,
+                  "x-label": "Company Address",
+                  "type": "string"
+                },
+                "phone": {
+                  "show": true,
+                  "x-label": "Company Phone",
+                  "type": "string"
+                },
+                "schedules": {
+                  "show": false,
+                  "type": "object"
+                },
+                "name": {
+                  "show": true,
+                  "x-label": "Company Name",
+                  "type": "string"
+                },
+                "id": {
+                  "show": false,
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "ownerId": {
+                  "show": false,
+                  "description": "The ID of the User who is the business owner.",
+                  "type": "string"
+                }
+              }
+            },
+            "ParkingSpace": {
+              "description": "Represents a single parking space within a map/location.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "spaceId",
+                "isOccupied",
+                "parkingmap_id"
+              ],
+              "properties": {
+                "isOccupied": {
+                  "show": true,
+                  "description": "Indicates whether the parking space is currently occupied",
+                  "x-label": "Is Occupied",
+                  "type": "boolean"
+                },
+                "spaceId": {
+                  "show": true,
+                  "description": "Unique identifier for the parking space",
+                  "x-label": "Space ID",
+                  "type": "string"
+                },
+                "parkingmap_id": {
+                  "show": false,
+                  "description": "ID of the parent parking map.",
+                  "type": "string"
+                },
+                "vehicleId": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "ID of the vehicle occupying the parking space, if any",
+                  "x-label": "Vehicle ID",
+                  "type": "string"
+                }
+              }
+            },
+            "User": {
+              "x-label": "System Users",
+              "menu": true,
+              "type": "object",
+              "required": [
+                "email",
+                "firstName",
+                "lastName",
+                "role",
+                "companyId"
+              ],
+              "properties": {
+                "createdAt": {
+                  "format": "date-time",
+                  "show": false,
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "firstName": {
+                  "show": true,
+                  "x-label": "First Name",
+                  "type": "string"
+                },
+                "lastName": {
+                  "show": true,
+                  "x-label": "Last Name",
+                  "type": "string"
+                },
+                "companyId": {
+                  "show": false,
+                  "description": "ID of the company this user belongs to.",
+                  "type": "string"
+                },
+                "phoneNumber": {
+                  "show": true,
+                  "type": "string"
+                },
+                "role": {
+                  "show": true,
+                  "type": "string",
+                  "enum": [
+                    "BUSINESS_OWNER",
+                    "ADMIN",
+                    "ATTENDANT"
+                  ]
+                },
+                "id": {
+                  "show": false,
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "email": {
+                  "format": "email",
+                  "show": true,
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "show": false,
+                  "readOnly": true,
+                  "type": "string"
+                }
+              }
+            },
+            "Message": {
+              "type": "object",
+              "properties": {
+                "read": {
+                  "type": "boolean"
+                },
+                "sender": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              }
+            },
+            "AdminRegistration": {
+              "x-description-i18n": {
+                "en": "Admin registration information"
+              },
+              "description": "Admin registration information",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "id",
+                "companyName",
+                "contactName",
+                "phone",
+                "address",
+                "email"
+              ],
+              "properties": {
+                "address": {
+                  "show": false,
+                  "description": "Company address",
+                  "x-label": "Address",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Company address"
+                  },
+                  "example": "123 Main St, Anytown, USA"
+                },
+                "phone": {
+                  "show": false,
+                  "description": "Phone number",
+                  "x-label": "Phone",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Phone number"
+                  },
+                  "example": "1234567890"
+                },
+                "contactName": {
+                  "show": false,
+                  "description": "Name of the contact person",
+                  "x-label": "Contact Name",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Name of the contact person"
+                  },
+                  "example": "John Doe"
+                },
+                "countryCode": {
+                  "show": false,
+                  "description": "Country code for phone number",
+                  "x-label": "Country Code",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Country code for phone number"
+                  },
+                  "example": "+1"
+                },
+                "companyName": {
+                  "show": false,
+                  "description": "Name of the company",
+                  "x-label": "Company Name",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Name of the company"
+                  },
+                  "example": "Acme Corporation"
+                },
+                "billingAddress": {
+                  "show": false,
+                  "description": "Billing address if different from company address",
+                  "x-label": "Billing Address",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Billing address if different from company address"
+                  },
+                  "example": "456 Billing Ave, Billtown, USA"
+                },
+                "id": {
+                  "format": "uuid",
+                  "show": false,
+                  "description": "Unique identifier for the registration",
+                  "x-label": "Registration ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the registration"
+                  },
+                  "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "email": {
+                  "format": "email",
+                  "show": false,
+                  "description": "Email address for registration",
+                  "x-label": "Email",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Email address for registration"
+                  },
+                  "example": "johndoe@example.com"
+                }
+              }
+            },
+            "GPSCoordinates": {
+              "x-description-i18n": {
+                "en": "GPS coordinates"
+              },
+              "description": "GPS coordinates",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "latitude",
+                "longitude"
+              ],
+              "properties": {
+                "latitude": {
+                  "format": "float",
+                  "show": false,
+                  "description": "Latitude coordinate",
+                  "x-label": "Latitude",
+                  "type": "number",
+                  "x-description": {
+                    "en": "Latitude coordinate"
+                  }
+                },
+                "longitude": {
+                  "format": "float",
+                  "show": false,
+                  "description": "Longitude coordinate",
+                  "x-label": "Longitude",
+                  "type": "number",
+                  "x-description": {
+                    "en": "Longitude coordinate"
+                  }
+                }
+              }
+            },
+            "LockerSpace": {
+              "description": "Represents a single locker space for keys.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "lockerId",
+                "parkingmap_id"
+              ],
+              "properties": {
+                "contentsDescription": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "Description of the contents stored (e.g., Ticket number, Key description).",
+                  "x-label": "Contents Description",
+                  "type": "string"
+                },
+                "lockerId": {
+                  "show": true,
+                  "description": "Unique identifier for the locker space",
+                  "x-label": "Locker ID",
+                  "type": "string"
+                },
+                "parkingmap_id": {
+                  "show": false,
+                  "description": "ID of the parent map/location.",
+                  "type": "string"
+                }
+              }
+            },
+            "Client": {
+              "x-description-i18n": {
+                "en": "Client information"
+              },
+              "description": "Client information",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "personalData",
+                "status"
+              ],
+              "properties": {
+                "personalData": {
+                  "show": true,
+                  "description": "Personal data of the client",
+                  "x-label": "PersonalData",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Personal data of the client"
+                  }
+                },
+                "status": {
+                  "show": true,
+                  "description": "Client status",
+                  "x-label": "Status",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Client status"
+                  }
+                }
+              }
+            },
+            "Notes": {
+              "type": "object",
+              "properties": {
+                "author": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              }
+            },
+            "ReviewMetrics": {
+              "x-description-i18n": {
+                "en": "ReviewMetrics information"
+              },
+              "show": false,
+              "description": "Aggregated review metrics for an attendant.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "attendant_id"
+              ],
+              "properties": {
+                "last_updated": {
+                  "format": "date-time",
+                  "description": "Timestamp when metrics were last updated.",
+                  "x-label": "last_updated",
+                  "type": "string"
+                },
+                "three_star_count": {
+                  "x-label": "three_star_count",
+                  "type": "integer"
+                },
+                "one_star_count": {
+                  "x-label": "one_star_count",
+                  "type": "integer"
+                },
+                "four_star_count": {
+                  "x-label": "four_star_count",
+                  "type": "integer"
+                },
+                "five_star_count": {
+                  "x-label": "five_star_count",
+                  "type": "integer"
+                },
+                "avg_rating": {
+                  "format": "float",
+                  "description": "Calculated average rating.",
+                  "x-label": "avg_rating",
+                  "type": "number"
+                },
+                "total_reviews": {
+                  "description": "Total number of reviews received.",
+                  "x-label": "total_reviews",
+                  "type": "integer"
+                },
+                "two_star_count": {
+                  "x-label": "two_star_count",
+                  "type": "integer"
+                },
+                "attendant_id": {
+                  "description": "Primary Key, Foreign Key to UserAttendant",
+                  "x-label": "attendant_id",
+                  "type": "string"
+                }
+              }
+            },
+            "Status": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "description": "Result of the operation.",
+                  "type": "string"
+                },
+                "message": {
+                  "description": "Additional message.",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Status of the operation.",
+                  "type": "string",
+                  "enum": [
+                    "VALID",
+                    "INVALID",
+                    "CREATED",
+                    "UPDATED",
+                    "DELETED"
+                  ]
+                }
+              }
+            },
+            "Ticket": {
+              "x-description-i18n": {
+                "en": "Ticket information"
+              },
+              "description": "Represents a single service ticket.",
+              "menu": true,
+              "type": "object",
+              "required": [
+                "id",
+                "ticket_number",
+                "site",
+                "status",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "notes": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "Optional notes or instructions for the ticket.",
+                  "x-label": "Notes",
+                  "type": "string"
+                },
+                "lockerSpace": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "Identifier or description of the specific locker space for keys. Nullable.",
+                  "x-label": "Locker Space",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Specific locker space identifier"
+                  }
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Creation timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Created At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Creation timestamp"
+                  }
+                },
+                "provisionalPIN": {
+                  "nullable": true,
+                  "show": false,
+                  "description": "If a provisional ticket, the PIN for client lookup. Nullable.",
+                  "readOnly": true,
+                  "x-label": "Provisional PIN",
+                  "type": "string"
+                },
+                "ticket_number": {
+                  "show": true,
+                  "description": "Ticket number (potentially human-readable). Read-only.",
+                  "readOnly": true,
+                  "x-label": "Ticket Number",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Ticket number"
+                  }
+                },
+                "arrivalPhoto": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "Array of Base64 encoded images taken upon vehicle arrival. Nullable.",
+                  "x-label": "Arrival Photos",
+                  "type": "array",
+                  "items": {
+                    "format": "byte",
+                    "description": "Base64 encoded image string.",
+                    "type": "string"
+                  },
+                  "x-description": {
+                    "en": "Base64 encoded images representing the arrival photos"
+                  }
+                },
+                "parkingSpace": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "Identifier or description of the specific parking space used. Nullable.",
+                  "x-label": "Parking Space",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Specific parking space identifier"
+                  }
+                },
+                "tip_eligible": {
+                  "show": true,
+                  "description": "Indicates if the ticket is eligible for a tip (e.g., after completion). Read-only.",
+                  "readOnly": true,
+                  "x-label": "Tip Eligible",
+                  "type": "boolean"
+                },
+                "vehicle": {
+                  "description": "Vehicle related to the ticket.",
+                  "x-label": "Vehicle",
+                  "$ref": "#/components/schemas/VehicleData",
+                  "x-description": {
+                    "en": "Vehicle related to the ticket"
+                  }
+                },
+                "departurePhoto": {
+                  "nullable": true,
+                  "show": true,
+                  "description": "Array of Base64 encoded images taken upon vehicle departure. Nullable.",
+                  "x-label": "Departure Photos",
+                  "type": "array",
+                  "items": {
+                    "format": "byte",
+                    "description": "Base64 encoded image string.",
+                    "type": "string"
+                  },
+                  "x-description": {
+                    "en": "Base64 encoded images representing the departure photos"
+                  }
+                },
+                "site": {
+                  "description": "Site where the ticket was created.",
+                  "x-label": "Site",
+                  "$ref": "#/components/schemas/Site",
+                  "x-description": {
+                    "en": "Site associated with the ticket"
+                  }
+                },
+                "user_client": {
+                  "nullable": true,
+                  "description": "Client associated with the ticket. Optional if provisional.",
+                  "x-label": "User Client",
+                  "identifyBy": "email",
+                  "$ref": "#/components/schemas/UserClient",
+                  "x-description": {
+                    "en": "Client associated with the ticket"
+                  }
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Last update timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Updated At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Last update timestamp"
+                  }
+                },
+                "tip_window_expires": {
+                  "nullable": true,
+                  "format": "date-time",
+                  "show": true,
+                  "description": "Timestamp when the window for adding a tip expires. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Tip Window Expires",
+                  "type": "string"
+                },
+                "id": {
+                  "show": false,
+                  "description": "Unique identifier for the ticket. Read-only.",
+                  "readOnly": true,
+                  "x-label": "ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the ticket"
+                  }
+                },
+                "user_attendant": {
+                  "nullable": true,
+                  "description": "Attendant currently handling or assigned to the ticket. Optional.",
+                  "x-label": "Attendant",
+                  "$ref": "#/components/schemas/UserAttendant",
+                  "x-description": {
+                    "en": "Attendant handling the ticket"
+                  }
+                },
+                "status": {
+                  "show": true,
+                  "description": "Current status of the ticket.",
+                  "x-label": "Status",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Status of the ticket"
+                  },
+                  "enum": [
+                    "Arrival",
+                    "Processing-Arrival",
+                    "Parked",
+                    "Departure",
+                    "Processing-Departure",
+                    "Complete",
+                    "Cancelled"
+                  ]
+                }
+              }
+            },
+            "UserClient": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "string"
+                },
+                "lastName": {
+                  "type": "string"
+                },
+                "phoneNumber": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "email": {
+                  "format": "email",
+                  "type": "string"
+                }
+              }
+            },
+            "TipTransaction": {
+              "x-description-i18n": {
+                "en": "TipTransaction information"
+              },
+              "show": false,
+              "description": "Records a tip transaction.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "id",
+                "ticket_id",
+                "attendant_id",
+                "client_id",
+                "stripe_payment_intent_id",
+                "amount",
+                "currency",
+                "status"
+              ],
+              "properties": {
+                "amount": {
+                  "format": "float",
+                  "description": "Amount of the tip.",
+                  "x-label": "amount",
+                  "type": "number"
+                },
+                "payment_method_id": {
+                  "description": "Identifier for the payment method used.",
+                  "x-label": "payment_method_id",
+                  "type": "string"
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "x-label": "updated_at",
+                  "type": "string"
+                },
+                "stripe_payment_intent_id": {
+                  "x-label": "stripe_payment_intent_id",
+                  "type": "string"
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "x-label": "created_at",
+                  "type": "string"
+                },
+                "currency": {
+                  "description": "Currency code (e.g., USD).",
+                  "x-label": "currency",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Primary Key",
+                  "x-label": "id",
+                  "type": "string"
+                },
+                "ticket_id": {
+                  "description": "Foreign Key to Ticket",
+                  "x-label": "ticket_id",
+                  "type": "string"
+                },
+                "client_id": {
+                  "description": "Foreign Key to UserClient",
+                  "x-label": "client_id",
+                  "type": "string"
+                },
+                "attendant_id": {
+                  "description": "Foreign Key to UserAttendant",
+                  "x-label": "attendant_id",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "Status of the payment (e.g., succeeded, pending, failed).",
+                  "x-label": "status",
+                  "type": "string"
+                }
+              }
+            },
+            "CrudResult": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "description": "The resulting data object after the operation.",
+                  "type": "object"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "CompanyRole": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "BUSINESS_OWNER",
+                    "ADMIN",
+                    "ATTENDANT",
+                    "CLIENT"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            },
+            "ParkingMap": {
+              "x-description-i18n": {
+                "en": "Detailed map of parking and locker spaces at a site."
+              },
+              "description": "Represents a parking map for a site, detailing spaces for vehicles and lockers for keys.",
+              "menu": true,
+              "type": "object",
+              "required": [
+                "name",
+                "site",
+                "parkingSpaces",
+                "lockerSpaces"
+              ],
+              "properties": {
+                "site": {
+                  "show": true,
+                  "description": "The site this parking map belongs to.",
+                  "x-label": "Site",
+                  "$ref": "#/components/schemas/Site"
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "description": "Last update timestamp. Read-only.",
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "lockerSpaces": {
+                  "show": true,
+                  "description": "List of locker physical spaces available on this map.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LockerSpace"
+                  },
+                  "x-description": {
+                    "en": "List of locker physical spaces for keys"
+                  }
+                },
+                "name": {
+                  "show": true,
+                  "description": "Name of the parking map.",
+                  "x-label": "Name",
+                  "type": "string"
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "description": "Creation timestamp. Read-only.",
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "id": {
+                  "show": false,
+                  "description": "Primary Key",
+                  "readOnly": true,
+                  "x-label": "ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the parking map"
+                  }
+                },
+                "parkingSpaces": {
+                  "show": true,
+                  "description": "List of parking physical spaces available on this map.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParkingSpace"
+                  }
+                }
+              }
+            },
+            "VehicleData": {
+              "x-description-i18n": {
+                "en": "Vehicle data information"
+              },
+              "description": "Represents a client's vehicle information.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "user_client",
+                "vehicle_make",
+                "vehicle_model",
+                "license_plate",
+                "color"
+              ],
+              "properties": {
+                "vehicle_make": {
+                  "show": true,
+                  "description": "Make of the vehicle (e.g., Toyota, Ford).",
+                  "x-label": "Vehicle Make",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Vehicle make"
+                  }
+                },
+                "license_plate": {
+                  "show": true,
+                  "description": "License plate number.",
+                  "x-label": "License Plate",
+                  "type": "string",
+                  "x-description": {
+                    "en": "License plate number"
+                  }
+                },
+                "user_client": {
+                  "show": true,
+                  "description": "Reference to the UserClient who owns the vehicle.",
+                  "x-label": "User Client",
+                  "$ref": "#/components/schemas/UserClient",
+                  "x-description": {
+                    "en": "User Client associated with the vehicle"
+                  }
+                },
+                "color": {
+                  "show": true,
+                  "description": "Color of the vehicle.",
+                  "x-label": "Color",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Color of the vehicle"
+                  }
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Last update timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Updated At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Last update timestamp"
+                  }
+                },
+                "vehicle_year": {
+                  "show": true,
+                  "description": "Year of the vehicle (e.g., '2023').",
+                  "x-label": "Vehicle Year",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Vehicle year"
+                  }
+                },
+                "vehicle_model": {
+                  "show": true,
+                  "description": "Model of the vehicle (e.g., Camry, F-150).",
+                  "x-label": "Vehicle Model",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Vehicle model"
+                  }
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Creation timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Created At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Creation timestamp"
+                  }
+                },
+                "vin": {
+                  "show": true,
+                  "description": "Vehicle Identification Number (VIN). Optional.",
+                  "x-label": "VIN",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Vehicle Identification Number (VIN)"
+                  }
+                },
+                "id": {
+                  "show": false,
+                  "description": "Unique identifier for the vehicle record (usually generated). Read-only.",
+                  "readOnly": true,
+                  "x-label": "ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the vehicle"
+                  }
+                }
+              }
+            },
+            "UserAttendant": {
+              "x-description-i18n": {
+                "en": "User Attendant information"
+              },
+              "description": "Represents an attendant user.",
+              "x-label": "User Attendant",
+              "menu": true,
+              "type": "object",
+              "required": [
+                "user",
+                "status"
+              ],
+              "properties": {
+                "password": {
+                  "writeOnly": true,
+                  "format": "password",
+                  "show": false,
+                  "description": "Password for the attendant account (write-only for creation).",
+                  "x-label": "Password",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Password"
+                  }
+                },
+                "has_mobile_access": {
+                  "default": true,
+                  "show": true,
+                  "description": "Whether the attendant has access to the mobile application.",
+                  "x-label": "Mobile Access",
+                  "type": "boolean"
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Last update timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Updated At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Last update timestamp"
+                  }
+                },
+                "total_reviews": {
+                  "show": false,
+                  "description": "Total number of reviews received. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Total Reviews",
+                  "type": "integer"
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Creation timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Created At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Creation timestamp"
+                  }
+                },
+                "photo": {
+                  "format": "byte",
+                  "show": true,
+                  "description": "Base64 representation of the attendant's photo.",
+                  "x-label": "Photo",
+                  "type": "string"
+                },
+                "average_rating": {
+                  "format": "float",
+                  "show": false,
+                  "description": "Average rating received by the attendant. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Average Rating",
+                  "type": "number"
+                },
+                "id": {
+                  "show": false,
+                  "description": "Unique identifier for the attendant (usually generated). Read-only.",
+                  "readOnly": true,
+                  "x-label": "ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the attendant"
+                  }
+                },
+                "user": {
+                  "show": true,
+                  "description": "Associated User details (subset).",
+                  "x-label": "User Info",
+                  "identifyBy": "email",
+                  "$ref": "#/components/schemas/User",
+                  "x-description": {
+                    "en": "Basic user information"
+                  },
+                  "required": [
+                    "email",
+                    "firstName",
+                    "lastName",
+                    "companyId",
+                    "role"
+                  ]
+                },
+                "status": {
+                  "default": "active",
+                  "show": true,
+                  "description": "Status of the attendant",
+                  "x-label": "Status",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Status of the attendant"
+                  },
+                  "enum": [
+                    "active",
+                    "inactive"
+                  ]
+                }
+              }
+            },
+            "PIN": {
+              "x-description-i18n": {
+                "en": "PIN information for authentication."
+              },
+              "description": "Represents a generated PIN record for user identification.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "id",
+                "user",
+                "role",
+                "pin"
+              ],
+              "properties": {
+                "role": {
+                  "show": false,
+                  "description": "Role of the user associated with the PIN (e.g., 'UserClient', 'UserAttendant'). Read-only.",
+                  "readOnly": true,
+                  "x-label": "Role",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Role associated with the PIN."
+                  }
+                },
+                "pin": {
+                  "show": false,
+                  "description": "The PIN code itself. Read-only.",
+                  "readOnly": true,
+                  "x-label": "PIN",
+                  "type": "string",
+                  "x-description": {
+                    "en": "The PIN code."
+                  }
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "description": "Last update timestamp. Read-only.",
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "description": "Creation timestamp. Read-only.",
+                  "readOnly": true,
+                  "type": "string"
+                },
+                "id": {
+                  "show": false,
+                  "description": "Unique identifier for the PIN record. Read-only.",
+                  "readOnly": true,
+                  "x-label": "ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the PIN record."
+                  }
+                },
+                "user": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UserClient"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UserAttendant"
+                    }
+                  ],
+                  "description": "User (Client or Attendant) associated with this PIN.",
+                  "x-label": "Associated User"
+                }
+              }
+            },
+            "ReduceResponse": {
+              "description": "Response from the /reduce endpoint.",
+              "type": "object",
+              "properties": {
+                "reducedValue": {
+                  "description": "An array of the distinct values found for the specified property.",
+                  "type": "array",
+                  "items": {}
+                },
+                "length": {
+                  "description": "The total number of documents that matched the search criteria before reduction.",
+                  "type": "integer"
+                }
+              }
+            },
+            "ClientCreation": {
+              "type": "object",
+              "required": [
+                "firstname",
+                "lastname",
+                "phone"
+              ],
+              "properties": {
+                "firstname": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "lastname": {
+                  "type": "string"
+                }
+              }
+            },
+            "ErrorData": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string"
+                }
+              }
+            },
+            "Location": {
+              "x-description-i18n": {
+                "en": "Location information"
+              },
+              "description": "Represents a specific physical location or facility.",
+              "menu": false,
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "site",
+                "parkingSpaces",
+                "lockerSpaces",
+                "events"
+              ],
+              "properties": {
+                "site": {
+                  "show": true,
+                  "description": "Site to which this location belongs.",
+                  "x-label": "Site",
+                  "$ref": "#/components/schemas/Site",
+                  "x-description": {
+                    "en": "Site reference"
+                  }
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Last update timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Updated At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Last update timestamp"
+                  }
+                },
+                "lockerSpaces": {
+                  "show": true,
+                  "description": "Details about each locker space for keys at this location.",
+                  "x-label": "Locker Spaces",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LockerSpace"
+                  },
+                  "x-description": {
+                    "en": "List of Locker Spaces for Keys"
+                  }
+                },
+                "name": {
+                  "show": true,
+                  "description": "Location name",
+                  "x-label": "Name",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Location name"
+                  }
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "show": false,
+                  "description": "Creation timestamp. Read-only.",
+                  "readOnly": true,
+                  "x-label": "Created At",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Creation timestamp"
+                  }
+                },
+                "id": {
+                  "show": false,
+                  "description": "Unique identifier for the location. Read-only.",
+                  "readOnly": true,
+                  "x-label": "ID",
+                  "type": "string",
+                  "x-description": {
+                    "en": "Unique identifier for the location"
+                  }
+                },
+                "events": {
+                  "show": true,
+                  "description": "List of events scheduled for this location.",
+                  "x-label": "Events",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  "x-description": {
+                    "en": "List of events at the location"
+                  }
+                },
+                "parkingSpaces": {
+                  "show": true,
+                  "description": "Details about each parking space at this location.",
+                  "x-label": "Parking Spaces",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParkingSpace"
+                  },
+                  "x-description": {
+                    "en": "List of Parking Spaces"
+                  }
+                },
+                "timeOut": {
+                  "show": true,
+                  "description": "Default timeout in seconds for certain operations at this location.",
+                  "x-label": "Timeout",
+                  "type": "integer",
+                  "x-description": {
+                    "en": "Timeout for operations"
+                  }
+                }
+              }
+            }
+          },
+          "securitySchemes": {
+            "bearerAuth": {
+              "bearerFormat": "JWT",
+              "scheme": "bearer",
+              "type": "http"
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://www.knex-app.xyz/api",
+            "description": "Production API server"
+          }
+        ],
+        "openapi": "3.0.0",
+        "paths": {
+          "/linkUserClientToTicketByProvisionalPIN": {
+            "post": {
+              "summary": "Link user client to ticket by provisional PIN",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "linkUserClientToTicketByProvisionalPIN",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setTicketToProcessing": {
+            "post": {
+              "summary": "Set ticket to processing",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setTicketToProcessing",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getCompany": {
+            "post": {
+              "summary": "Uget Company",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getCompanyDetails",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/confirmPayment": {
+            "post": {
+              "summary": "Uconfirm Payment",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "confirmPaymentIntent",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setTicketTip": {
+            "post": {
+              "summary": "Set ticket tip",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setTip",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getUserByEmail": {
+            "post": {
+              "summary": "Uget User By Email",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getUserByEmail",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createUser": {
+            "post": {
+              "summary": "Ucreate User",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createUser",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/registerAttendant": {
+            "post": {
+              "summary": "Register attendant",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "registerAttendant",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/updateCompany": {
+            "post": {
+              "summary": "Update company",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "updateCompany",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setToDepartureCasual": {
+            "post": {
+              "summary": "Set to departure casual",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setToDepartureCasual",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getUsers": {
+            "post": {
+              "summary": "Uget Users",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getUsersForCompany",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setToCancelForClient": {
+            "post": {
+              "summary": "Set to cancel for client",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setToCancelForClient",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setToDeparture": {
+            "post": {
+              "summary": "Set to departure",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setToDeparture",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setTicketToCancel": {
+            "post": {
+              "summary": "Set ticket to cancel",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setToCancelTicketNumber",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createCompanyAndUpdateProfile": {
+            "post": {
+              "summary": "Ucreate Company And Update Profile",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createCompanyAndUpdateProfile",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/get-enum": {
+            "post": {
+              "summary": "Uget-enum",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getEnumForProperty",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/insert": {
+            "post": {
+              "summary": "Insert data",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "insertData",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getTicketByPIN": {
+            "post": {
+              "summary": "Uget Ticket By P I N",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getTicketByPIN",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setKeysLocation": {
+            "post": {
+              "summary": "Set keys location",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setKeysLocation",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createUserClient": {
+            "post": {
+              "summary": "Ucreate User Client",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createUserClient",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createTicketForAttendant": {
+            "post": {
+              "summary": "Ucreate Ticket For Attendant",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createTicketForAttendant",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/searchUser": {
+            "post": {
+              "summary": "Search user",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "searchUser",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/search": {
+            "post": {
+              "summary": "Search data",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "searchData",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/generate-car-details": {
+            "post": {
+              "summary": "Ugenerate-car-details",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "generateCarDetails",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/ticketToParked": {
+            "post": {
+              "summary": "Ticket to parked",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "ticketToParked",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getUser": {
+            "post": {
+              "summary": "Uget User",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getUserDetails",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/migrateData": {
+            "post": {
+              "summary": "Migrate data to new models",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "migrateDataToNewModels",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getUserProfileByEmail": {
+            "post": {
+              "summary": "Uget User Profile By Email",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getUserProfileByEmail",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createAttendant": {
+            "post": {
+              "summary": "Ucreate Attendant",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createAttendant",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getTicketList": {
+            "post": {
+              "summary": "Uget Ticket List",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getTicketList",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createProvisionalTicket": {
+            "post": {
+              "summary": "Ucreate Provisional Ticket",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createProvisionalTicket",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/updateAttendant": {
+            "post": {
+              "summary": "Update attendant",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "updateAttendant",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getLatestTicket": {
+            "post": {
+              "summary": "Uget Latest Ticket",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getLatestTicket",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/backfillCompanyId": {
+            "post": {
+              "summary": "Ubackfill Company Id",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "backfillCompanyId",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setCarLocation": {
+            "post": {
+              "summary": "Set car location",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setCarLocation",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/updateUser": {
+            "post": {
+              "summary": "Update user",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "updateUser",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/generatePINandticket": {
+            "post": {
+              "summary": "Ugenerate P I Nandticket",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "generatePINandticket",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/createTicket": {
+            "post": {
+              "summary": "Ucreate Ticket",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "createTicket",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/getAttendants": {
+            "post": {
+              "summary": "Uget Attendants",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "getAttendantsForCompany",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/setTicketStatus": {
+            "post": {
+              "summary": "Set ticket status",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "setTicketStatus",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          },
+          "/update": {
+            "post": {
+              "summary": "Update data",
+              "security": [
+                {
+                  "bearerAuth": []
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "idToken",
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Payload for the endpoint.",
+                          "type": "object"
+                        },
+                        "idToken": {
+                          "description": "Firebase authentication token.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operationId": "updateData",
+              "responses": {
+                "200": {
+                  "description": "Successful operation"
+                },
+                "400": {
+                  "description": "Bad Request"
+                },
+                "401": {
+                  "description": "Unauthorized"
+                },
+                "500": {
+                  "description": "Internal Server Error"
+                }
+              }
+            }
+          }
+        },
+        "info": {
+          "description": "This is a dynamically generated OpenAPI specification, built from the backend's source schemas and endpoint definitions. It represents the complete API surface.",
+          "title": "KNEX Valet Dashboard API (Generated)",
+          "version": "2.0.0"
+        }
+      },
+      "agent_config": {
+        "instruction": "You are a helpful assistant.",
+        "description": "A helpful assistant.",
+        "model": "gemini-2.5-flash",
+        "agent_name": "Agent0"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": "1d89ddfe-048c-4bef-91dd-aea2a6807903",
+      "user_id": "user",
+      "message": "create a user",
+      "created_at": {
+        "_seconds": 1762599018,
+        "_nanoseconds": 522000000
+      },
+      "result": {
+        "error": "400 The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/knex-attendant-25/firestore/indexes?create_composite=Ck5wcm9qZWN0cy9rbmV4LWF0dGVuZGFudC0yNS9kYXRhYmFzZXMvKGRlZmF1bHQpL2NvbGxlY3Rpb25Hcm91cHMvam9icy9pbmRleGVzL18QARoKCgZzdGF0dXMQARoLCgd1c2VyX2lkEAEaDgoKdXBkYXRlZF9hdBACGgwKCF9fbmFtZV9fEAI"
+      },
+      "updated_at": {
+        "_seconds": 1762599019,
+        "_nanoseconds": 259000000
+      },
+      "status": "FAILED"
+    },
+    {
+      "id": "47d4c4b5-84fa-4c3c-a69b-8e22ac361b2c",
+      "user_id": "user",
+      "message": "create a user",
+      "created_at": {
+        "_seconds": 1762599621,
+        "_nanoseconds": 579000000
+      },
+      "result": {
+        "error": "'LlmAgent' object has no attribute 'chat'"
+      },
+      "updated_at": {
+        "_seconds": 1762599622,
+        "_nanoseconds": 515000000
+      },
+      "status": "FAILED"
+    },
+    {
+      "id": "daec3d96-5eb9-47b5-909b-0d06452f8b8a",
+      "message": "create an user",
+      "user_id": "user",
+      "created_at": {
+        "_seconds": 1762597363,
+        "_nanoseconds": 260000000
+      },
+      "result": {
+        "error": "400 The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/knex-attendant-25/firestore/indexes?create_composite=Ck5wcm9qZWN0cy9rbmV4LWF0dGVuZGFudC0yNS9kYXRhYmFzZXMvKGRlZmF1bHQpL2NvbGxlY3Rpb25Hcm91cHMvam9icy9pbmRleGVzL18QARoKCgZzdGF0dXMQARoLCgd1c2VyX2lkEAEaDgoKdXBkYXRlZF9hdBACGgwKCF9fbmFtZV9fEAI"
+      },
+      "updated_at": {
+        "_seconds": 1762597364,
+        "_nanoseconds": 300000000
+      },
+      "status": "FAILED"
+    },
+    {
+      "id": "e0073ffa-5e63-4fab-95d9-a328f9427d44",
+      "user_id": "user",
+      "message": "create a user",
+      "created_at": {
+        "_seconds": 1762599634,
+        "_nanoseconds": 220000000
+      },
+      "result": {
+        "error": "'LlmAgent' object has no attribute 'chat'"
+      },
+      "updated_at": {
+        "_seconds": 1762599635,
+        "_nanoseconds": 551000000
+      },
+      "status": "FAILED"
+    },
+    {
+      "id": "f245679f-dcfb-4bcb-b973-6ea289fa605f",
+      "message": "create a user",
+      "user_id": "user",
+      "created_at": {
+        "_seconds": 1762600627,
+        "_nanoseconds": 944000000
+      },
+      "result": {
+        "error": "module 'google.genai.types' has no attribute 'Message'"
+      },
+      "updated_at": {
+        "_seconds": 1762600629,
+        "_nanoseconds": 214000000
+      },
+      "status": "FAILED"
+    }
+  ],
+  "report-inferences": [
+    {
+      "id": "Ticket",
+      "modelName": "Ticket",
+      "properties": {
+        "id": {
+          "type": "string",
+          "classification": "generic"
+        },
+        "ticket_number": {
+          "type": "string",
+          "classification": "generic"
+        },
+        "user_client": {
+          "type": "reference",
+          "classification": "generic"
+        },
+        "user_attendant": {
+          "type": "reference",
+          "classification": "generic"
+        },
+        "vehicle": {
+          "type": "reference",
+          "classification": "generic"
+        },
+        "location": {
+          "type": "reference",
+          "classification": "generic"
+        },
+        "notes": {
+          "type": "string",
+          "classification": "generic"
+        }
+      },
+      "mainProperty": "ticket_number",
+      "reducibleProperties": [
+        "id",
+        "ticket_number",
+        "notes"
+      ]
+    }
+  ],
+  "report-manifests": [
+    {
+      "id": "Ticket",
+      "modelName": "Ticket",
+      "reports": [
+        {
+          "title": "Full Data Report for Ticket",
+          "type": "full",
+          "properties": [
+            "id",
+            "ticket_number",
+            "user_client",
+            "user_attendant",
+            "vehicle",
+            "location",
+            "notes"
+          ]
+        },
+        {
+          "title": "Summary Report for Ticket by ticket_number",
+          "type": "summary",
+          "groupBy": "ticket_number",
+          "aggregations": []
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "user",
+      "username": "user",
+      "hashed_password": "$2b$12$muKKFaG7Tun5EvPzKZG.me4F1MdBST4FIEwcrgbgb7abJFEafy9PS",
+      "created_at": {
+        "_seconds": 1762511635,
+        "_nanoseconds": 708000000
+      }
+    }
+  ]
+}

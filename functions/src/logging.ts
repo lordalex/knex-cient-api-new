@@ -29,6 +29,9 @@ export function log(level: LogLevel, message: string, data?: unknown, trace?: un
   case LogLevel.DEBUG:
     logger.debug(message, logData);
     break;
+  case LogLevel.VERBOSE:
+    logger.verbose(message, logData);
+    break;
   }
 }
 
@@ -42,4 +45,4 @@ export function startTrace(name: string): Trace {
   return new Trace(name);
 }
 
-export {LogLevel};
+export {LogLevel, Trace};

@@ -112,7 +112,7 @@ function createObjectFilter(
     if (required) {
       for (const reqField of required) {
         if (!(reqField in value)) {
-           errors.push(`Missing required property: '${reqField}'`);
+          errors.push(`Missing required property: '${reqField}'`);
         }
       }
     }
@@ -127,13 +127,13 @@ function createObjectFilter(
         }
       }
     }
-    
+
     if (errors.length > 0) {
       return {error: errors.join("; ")};
     }
-    
+
     // Merge filtered data with original to keep unknown properties (permissive)
-    // or just return filteredData (strict). The system seems to rely on strict but 
+    // or just return filteredData (strict). The system seems to rely on strict but
     // let's ensure we return valid data.
     return {data: filteredData};
   };
@@ -209,7 +209,7 @@ export const inferredFilters: Filters = {};
 
 export function generateInferredFilters(propSchema: OpenAPISchema | OpenAPISchemaProperty): FilterFunction | undefined {
   let filter: FilterFunction | undefined;
-  
+
   const keywordFilterMap: { [key: string]: () => any } = {
     "email": createEmailFilter,
     "e-mail": createEmailFilter,
@@ -260,21 +260,21 @@ export function generateInferredFilters(propSchema: OpenAPISchema | OpenAPISchem
         if (propSchema.properties) {
           const propFilters: { [key: string]: FilterFunction } = {};
           for (const [key, subSchema] of Object.entries(propSchema.properties)) {
-             const subFilter = generateInferredFilters(subSchema);
-             if (subFilter) {
-               propFilters[key] = subFilter;
-             }
+            const subFilter = generateInferredFilters(subSchema);
+            if (subFilter) {
+              propFilters[key] = subFilter;
+            }
           }
           const req = (propSchema as any).required || [];
           filter = createObjectFilter(propFilters, req);
         } else {
-            filter = (val: any) => ({ data: val });
+          filter = (val: any) => ({data: val});
         }
         break;
       }
     }
   }
-  
+
   return filter;
 }
 

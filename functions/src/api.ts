@@ -1,14 +1,40 @@
 import { parse } from "url";
+import * as path from "path";
 import * as functions from "firebase-functions";
 import { Storage } from "@google-cloud/storage";
 import cors from "cors";
 import * as dotenv from "dotenv";
 import axios from "axios";
 import { verifyToken, createUser } from "./userAuth";
+import { getLatestTicket as getLatestTicketLocal } from "./insert";
 import { startTrace, log, LogLevel } from "./logging";
 import { InsertedData, isError, ErrorData } from "./types";
 
-dotenv.config();
+// Explicitly load .env from the project root (parent of lib/ or src/)
+// In functions/src, __dirname is .../functions/src (or .../functions/lib)
+// So ../.env targets .../functions/.env
+const envPath = path.resolve(__dirname, "../.env");
+let dotenvResult = dotenv.config({ path: envPath });
+
+// If that failed or we want to try the project root (../../.env)
+if (dotenvResult.error) {
+  // Try one level up (project root if we are in functions/)
+  const rootEnvPath = path.resolve(__dirname, "../../.env");
+  dotenvResult = dotenv.config({ path: rootEnvPath });
+  if (!dotenvResult.error) {
+    console.log(`[Configuration] Loaded .env from project root: ${rootEnvPath}`);
+  }
+}
+
+// Fallback to default
+if (dotenvResult.error) {
+  dotenv.config();
+}
+
+const loadedApiKey = process.env.KNEX_API_KEY;
+const loadedLast4 = loadedApiKey ? loadedApiKey.slice(-4) : "NOT SET";
+// Direct console log to ensure visibility during startup
+console.log(`[Configuration] Loaded KNEX_API_KEY ending in: ${loadedLast4}. Env path: ${envPath}`);
 
 const knexApiUrl = process.env.KNEX_API_URL || "https://api.knex-app.xyz/api";
 const gcsBucketName = process.env.GCS_BUCKET_NAME || "knex-client24.appspot.com";
@@ -57,6 +83,7 @@ const OPENAPI_ENDPOINTS = [
   "getCompany",
   "getCompanyDetailsForAdmin",
   "getLatestTicket",
+  "getLocations",
   "getLocationsForCompany",
   "getLocationsForCompanyForAdmin",
   "getSumTipsForAdmin",
@@ -69,7 +96,9 @@ const OPENAPI_ENDPOINTS = [
   "getUserByEmail",
   "getUserClient",
   "getUserProfileByEmail",
+  "getUsers",
   "getUsersForCompany",
+  "createVehicle",
   "insert",
   "linkUserClientToTicketByProvisionalPIN",
   "listUserClients",
@@ -156,6 +185,7 @@ async function readFileContent(
  * @param {string} endpoint
  * @param {"GET" | "POST" | "PUT" | "DELETE"} method
  * @param {T | null} requestData
+ * @param {string} [idToken]
  * @return {Promise<KnexApiResponse<R>>}
  * @template T, R
  */
@@ -163,6 +193,7 @@ async function makeKnexApiRequest<T, R>(
   endpoint: string,
   method: "GET" | "POST" | "PUT" | "DELETE",
   requestData: T | null = null,
+  idToken?: string,
 ): Promise<KnexApiResponse<R>> {
   const trace = startTrace(`makeKnexApiRequest: ${endpoint}`);
   try {
@@ -171,24 +202,38 @@ async function makeKnexApiRequest<T, R>(
       return { error: "Server configuration error: Missing API Key.", trace: trace.getStack() };
     }
 
+    const apiKey = process.env.KNEX_API_KEY;
+    const last4 = apiKey ? apiKey.slice(-4) : "NOT SET";
+    log(LogLevel.INFO, `Attempting to use API Key ending in... ${last4}`);
+
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      "X-API-Key": process.env.KNEX_API_KEY,
+      "X-API-Key": apiKey,
       "X-User-Client": "knex-api-client/1.0.0",
     };
     let response: { data: KnexApiResponse<R>; status: number };
     const fullUrl = `${knexApiUrl}/${endpoint}`;
-    trace.push(`Making ${method} request to ${fullUrl}`, { requestData });
+    trace.push(`Making ${method} request to ${fullUrl}`, { requestData, hasToken: !!idToken });
 
     if (method === "GET") {
+      const params: any = { ...(requestData ?? {}) };
+      // Only include idToken if it's provided (for endpoints that need it)
+      if (idToken) {
+        params.idToken = idToken;
+      }
       response = await axios.get<KnexApiResponse<R>>(fullUrl, {
         headers,
-        params: requestData ?? undefined,
+        params,
       });
     } else {
+      const body: any = { data: requestData };
+      // Only include idToken if it's provided (for endpoints that need it)
+      if (idToken) {
+        body.idToken = idToken;
+      }
       response = await axios.post<KnexApiResponse<R>>(
         fullUrl,
-        { data: requestData },
+        body,
         { headers },
       );
     }
@@ -206,23 +251,31 @@ async function makeKnexApiRequest<T, R>(
       );
       return {
         error: `KNEX API Error: ${response.status} - ${errorMessage}`,
-        trace: trace.getStack()
+        trace: trace.getStack(),
       };
     }
     return response.data;
   } catch (error: any) {
     const errorMessage = error.isAxiosError ? error.message : error.toString();
+    const logError = error.isAxiosError ?
+      {
+        message: error.message,
+        code: error.code,
+        status: error.response?.status,
+        data: error.response?.data,
+      } :
+      error;
     log(
       LogLevel.ERROR,
       `Error calling KNEX API [${endpoint}]: ${errorMessage}`,
-      error,
+      logError,
       { trace: trace.getStack() },
     );
     if (error.isAxiosError && error.response) {
       return {
         status: error.response.status,
         error: error.response.data?.error || error.message,
-        trace: trace.getStack()
+        trace: trace.getStack(),
       };
     }
     return { status: 500, error: errorMessage, trace: trace.getStack() };
@@ -234,6 +287,7 @@ const htmlServerImplementation = async (
   res: functions.Response<any>,
 ) => {
   const trace = startTrace("htmlServerImplementation");
+  log(LogLevel.VERBOSE, "Received API request", { body: req.body, traceId: trace.traceId });
   try {
     const method = req.method || "";
     const parsedUrl = parse(req.url || "", true);
@@ -242,7 +296,7 @@ const htmlServerImplementation = async (
     trace.push(`Request received: ${method} ${req.url}`, {
       headers: req.headers,
       query: req.query,
-      body: req.body
+      body: req.body,
     });
 
     if (segments[0] !== "api") {
@@ -285,9 +339,9 @@ const htmlServerImplementation = async (
     if (["POST", "PUT", "DELETE"].includes(method)) {
       clientContent = req.body as Record<string, unknown>;
       requestPayload =
-        clientContent && clientContent.data != undefined
-          ? (clientContent.data as Record<string, unknown>)
-          : clientContent;
+        clientContent && clientContent.data != undefined ?
+          (clientContent.data as Record<string, unknown>) :
+          clientContent;
     } else if (method === "GET") {
       clientContent = req.query as Record<string, unknown>;
       requestPayload = clientContent;
@@ -310,9 +364,10 @@ const htmlServerImplementation = async (
     );
 
     let userEmail: string | null = null;
+    let token: string | undefined;
     if (!isCasual) {
       trace.push("Protected endpoint, verifying token");
-      const token =
+      token =
         (clientContent?.["idToken"] as string) ||
         req.headers?.authorization?.split("Bearer ")[1];
       if (!token) {
@@ -321,7 +376,7 @@ const htmlServerImplementation = async (
           .status(401)
           .json({ error: `Missing ID Token for protected endpoint /${endpoint}`, trace: trace.getStack() });
       }
-      userEmail = await verifyToken(token);
+      userEmail = await verifyToken(token, trace);
       if (!userEmail) {
         trace.push("Invalid ID token");
         return res.status(401).json({ error: "Invalid ID Token", trace: trace.getStack() });
@@ -354,28 +409,28 @@ const htmlServerImplementation = async (
         apiResponse = {
           status: 400,
           error: result.error,
-          trace: result.trace
+          trace: result.trace,
         };
       } else {
         apiResponse = {
           status: 200,
           data: result.data,
-          result: result.status as any // Mapping Status object to result field
+          result: result.status as any, // Mapping Status object to result field
         };
       }
-
     } else if (targetEndpoint === "searchUser" || targetEndpoint === "searchUserClient") {
       const criteria = { ...requestPayload };
       delete criteria.idToken;
       apiResponse = await makeKnexApiRequest(
         "searchUserClient", // Correct endpoint
         "POST",
-        { searchCriteria: criteria },
+        criteria, // Send criteria directly as 'data'
+        // Don't pass token - API key authentication is used instead
       );
     } else if (OPENAPI_ENDPOINTS.includes(targetEndpoint)) {
       const payloadToSend = { ...requestPayload };
       delete payloadToSend.idToken; // Redundant for searchUser but safe for others
-      if (payloadToSend.data && typeof payloadToSend.data === 'object') {
+      if (payloadToSend.data && typeof payloadToSend.data === "object") {
         delete (payloadToSend.data as any).idToken;
       }
 
@@ -383,6 +438,7 @@ const htmlServerImplementation = async (
         targetEndpoint,
         "POST",
         payloadToSend,
+        // Don't pass token - API key authentication is used instead
       );
     } else {
       log(
@@ -395,9 +451,25 @@ const htmlServerImplementation = async (
     }
     trace.push("Dispatch complete", { apiResponse });
 
+    if (targetEndpoint === "getTicketByPIN" && apiResponse && !apiResponse.error) {
+      const pinInfo = apiResponse as any;
+      if (pinInfo && pinInfo.id) {
+        trace.push("Transforming getTicketByPIN response", { pinInfo });
+        const ticketResponse = await makeKnexApiRequest("search", "POST", {
+          modelName: "Ticket",
+          searchCriteria: { id: pinInfo.id },
+        });
+
+        if (ticketResponse && ticketResponse.data && Array.isArray(ticketResponse.data) && ticketResponse.data.length > 0) {
+          apiResponse = ticketResponse.data[0];
+          trace.push("Replaced response with full ticket details", { newResponse: apiResponse });
+        }
+      }
+    }
+
     let statusCode = 200;
     if (apiResponse && apiResponse.error) statusCode = 400;
-    if (apiResponse && typeof apiResponse.status === 'number' && apiResponse.status >= 300) {
+    if (apiResponse && typeof apiResponse.status === "number" && apiResponse.status >= 300) {
       statusCode = apiResponse.status;
     }
 

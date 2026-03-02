@@ -27,7 +27,7 @@ serviceAccountJson=$(echo "$SERVICE_ACCOUNT_JSON")
 serviceAccountJsonBase64=$(echo "$SERVICE_ACCOUNT_JSON" | base64 | tr -d '
 ')
 echo "$privateKey"
-
+echo "$KNEX_API_KEY"
 gcloud functions deploy api \
   --runtime nodejs20 \
   --trigger-http \
