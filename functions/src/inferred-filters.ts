@@ -1,269 +1,281 @@
-import { Storage } from '@google-cloud/storage';
+import {Storage} from "@google-cloud/storage";
+import {startTrace, log, LogLevel} from "./logging";
+import {OpenAPISpecification, OpenAPISchemaProperty, OpenAPISchema} from "./types";
 
 export type FilterResult = {
     error?: string;
     data?: any;
 };
 
-type FilterFunction = (value: any, config?: any) => FilterResult;
+type FilterFunction = (value: any) => FilterResult;
 
 export interface Filters {
     [key: string]: FilterFunction;
 }
 
 const storage = new Storage();
-let OpenAPISpec: OpenAPISpecification | null = null;
+let openApiSpec: OpenAPISpecification | null = null;
 
-interface OpenAPISpecification {
-    components: {
-        schemas: {
-            [key: string]: OpenAPISchema;
-        };
-    };
-}
+export async function loadOpenAPISpec(): Promise<void> {
+  const trace = startTrace("loadOpenAPISpec");
+  if (!openApiSpec) {
+    const bucketName = "knex-client24.appspot.com";
+    const fileName = "openapi.json";
 
-interface OpenAPISchema {
-    type: string;
-    properties?: {
-        [key: string]: OpenAPISchemaProperty;
-    };
-    required?: string[];
-    description?: string;
-    "x-description-i18n"?: { en: string; es: string; };
-}
-
-interface OpenAPISchemaProperty {
-    type: string;
-    format?: string;
-    description?: string;
-    items?: OpenAPISchemaProperty;
-    $ref?: string;
-    properties?: {
-        [key: string]: OpenAPISchemaProperty;
-    };
-}
-
-async function loadOpenAPISpec(): Promise<void> {
-    if (!OpenAPISpec) {
-        const bucketName = 'knex-client24.appspot.com';
-        const fileName = 'openapi.json';
-        
-        try {
-            const [fileContents] = await storage.bucket(bucketName).file(fileName).download();
-            OpenAPISpec = JSON.parse(fileContents.toString('utf-8')) as OpenAPISpecification;
-        } catch (error) {
-            console.error('Error loading OpenAPI spec:', error);
-            throw new Error('Failed to load OpenAPI specification');
-        }
+    try {
+      trace.push(`Loading OpenAPI spec from gs://${bucketName}/${fileName}`);
+      const [fileContents] =
+        await storage.bucket(bucketName).file(fileName).download();
+      openApiSpec = JSON.parse(
+        fileContents.toString("utf-8")
+      ) as OpenAPISpecification;
+      trace.push("OpenAPI spec loaded successfully");
+    } catch (error) {
+      log(LogLevel.ERROR, "Error loading OpenAPI spec:", error, {trace: trace.getStack()});
+      throw new Error("Failed to load OpenAPI specification");
     }
+  } else {
+    trace.push("OpenAPI spec already loaded");
+  }
+}
+
+export function getOpenApiSpec(): OpenAPISpecification | null {
+  return openApiSpec;
 }
 
 function createStringFilter(format?: string): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String" };
-        }
-        if (format === 'date-time') {
-            if (isNaN(Date.parse(value))) {
-                return { error: "Not a valid date-time format" };
-            }
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: `Expected String, got ${typeof value}`};
+    }
+    if (format === "date-time") {
+      if (isNaN(Date.parse(value))) {
+        return {error: `Invalid date-time format: ${value}`};
+      }
+    }
+    return {data: value};
+  };
 }
 
-function createNumberFilter(type: 'integer' | 'number'): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'number') {
-            return { error: `Not a valid ${type}` };
-        }
-        if (type === 'integer' && !Number.isInteger(value)) {
-            return { error: "Not a valid Integer" };
-        }
-        return { data: value };
-    };
+function createNumberFilter(type: "integer" | "number"): FilterFunction {
+  return (value: any): FilterResult => {
+    if (typeof value !== "number") {
+      return {error: `Expected ${type}, got ${typeof value}`};
+    }
+    if (type === "integer" && !Number.isInteger(value)) {
+      return {error: `Expected Integer, got ${value}`};
+    }
+    return {data: value};
+  };
 }
 
 function createBooleanFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'boolean') {
-            return { error: "Not a valid Boolean" };
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "boolean") {
+      return {error: `Expected Boolean, got ${typeof value}`};
+    }
+    return {data: value};
+  };
 }
 
-function createArrayFilter(itemsType: FilterFunction): FilterFunction {
-    return (value: any): FilterResult => {
-        if (!Array.isArray(value)) {
-            return { error: "Not a valid Array" };
-        }
-        const errors: string[] = [];
-        const filteredData = value.map((item, index) => {
-            const result = itemsType(item);
-            if (result.error) {
-                errors.push(`Item at index ${index}: ${result.error}`);
-            }
-            return result.data;
-        });
-        if (errors.length > 0) {
-            return { error: errors.join(', ') };
-        }
-        return { data: filteredData };
-    };
+function createArrayFilter(itemsFilter: FilterFunction): FilterFunction {
+  return (value: any): FilterResult => {
+    if (!Array.isArray(value)) {
+      return {error: `Expected Array, got ${typeof value}`};
+    }
+    const errors: string[] = [];
+    const filteredData = value.map((item, index) => {
+      const result = itemsFilter(item);
+      if (result.error) {
+        errors.push(`[${index}]: ${result.error}`);
+      }
+      return result.data;
+    });
+    if (errors.length > 0) {
+      return {error: errors.join(", ")};
+    }
+    return {data: filteredData};
+  };
 }
 
-function createObjectFilter(properties: { [key: string]: FilterFunction }): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'object' || value === null) {
-            return { error: "Not a valid Object" };
+function createObjectFilter(
+  properties: { [key: string]: FilterFunction },
+  required?: string[]
+): FilterFunction {
+  return (value: any): FilterResult => {
+    if (typeof value !== "object" || value === null) {
+      return {error: `Expected Object, got ${typeof value}`};
+    }
+    const errors: string[] = [];
+    const filteredData: { [key: string]: any } = {};
+
+    if (required) {
+      for (const reqField of required) {
+        if (!(reqField in value)) {
+          errors.push(`Missing required property: '${reqField}'`);
         }
-        const errors: string[] = [];
-        const filteredData: { [key: string]: any } = {};
-        for (const [key, filter] of Object.entries(properties)) {
-            if (value.hasOwnProperty(key)) {
-                const result = filter(value[key]);
-                if (result.error) {
-                    errors.push(`Property '${key}': ${result.error}`);
-                } else {
-                    filteredData[key] = result.data;
-                }
-            }
+      }
+    }
+
+    for (const [key, filter] of Object.entries(properties)) {
+      if (Object.prototype.hasOwnProperty.call(value, key)) {
+        const result = filter(value[key]);
+        if (result.error) {
+          errors.push(`Property '${key}': ${result.error}`);
+        } else {
+          filteredData[key] = result.data;
         }
-        if (errors.length > 0) {
-            return { error: errors.join(', ') };
-        }
-        return { data: filteredData };
-    };
+      }
+    }
+
+    if (errors.length > 0) {
+      return {error: errors.join("; ")};
+    }
+
+    // Merge filtered data with original to keep unknown properties (permissive)
+    // or just return filteredData (strict). The system seems to rely on strict but
+    // let's ensure we return valid data.
+    return {data: filteredData};
+  };
 }
 
 function createEmailFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Email" };
-        }
-        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (regex.test(value)) {
-            return { data: value };
-        }
-        return { error: "Not a valid Email Address" };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for Email"};
+    }
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (regex.test(value)) {
+      return {data: value};
+    }
+    return {error: `Invalid Email Address: ${value}`};
+  };
 }
 
 function createPhoneNumberFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Phone Number" };
-        }
-        const regex = /^\+(?:[0-9][ -]?){6,14}[0-9]$/;
-        if (regex.test(value)) {
-            return { data: value };
-        }
-        return { error: "Not a valid Phone Number" };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for Phone Number"};
+    }
+    const regex = /^\+(?:[0-9][ -]?){6,14}[0-9]$/;
+    if (regex.test(value)) {
+      return {data: value};
+    }
+    return {error: `Invalid Phone Number: ${value}`};
+  };
 }
 
 function createNameFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for Name" };
-        }
-        if (value.length < 2) {
-            return { error: "Name too short" };
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for Name"};
+    }
+    if (value.length < 2) {
+      return {error: `Name too short: ${value}`};
+    }
+    return {data: value};
+  };
 }
 
 function createGPSCoordinatesFilter(): FilterFunction {
-    return (value: any): FilterResult => {
-        if (typeof value !== 'string') {
-            return { error: "Not a valid String for GPS Coordinates" };
-        }
-        const [lat, lon] = value.split(',').map(Number);
-        if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-            return { error: "Invalid GPS Coordinates" };
-        }
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (typeof value !== "string") {
+      return {error: "Not a valid String for GPS Coordinates"};
+    }
+    const [lat, lon] = value.split(",").map(Number);
+    if (
+      isNaN(lat) || isNaN(lon) ||
+      lat < -90 || lat > 90 ||
+      lon < -180 || lon > 180
+    ) {
+      return {error: `Invalid GPS Coordinates: ${value}`};
+    }
+    return {data: value};
+  };
 }
 
-/**
- * Filter for validating if the value is one of the allowed enum values.
- * @param allowedValues - Array of allowed enum values.
- * @returns A filter function that checks if the value is in the allowedValues.
- */
 export function createEnumFilter(allowedValues: string[]): FilterFunction {
-    return (value: any): FilterResult => {
-        // Check if the value is within the allowed enum values
-        if (!allowedValues.includes(value)) {
-            return { error: `Invalid value: ${value}. Allowed values are: ${allowedValues.join(", ")}` };
-        }
-        // Return the valid value
-        return { data: value };
-    };
+  return (value: any): FilterResult => {
+    if (!allowedValues.includes(value)) {
+      return {
+        error: `Invalid value: ${value}. Allowed values: ${allowedValues.join(", ")}`,
+      };
+    }
+    return {data: value};
+  };
 }
 
 export const inferredFilters: Filters = {};
 
-export function generateInferredFilters(propSchema: any) {
+export function generateInferredFilters(propSchema: OpenAPISchema | OpenAPISchemaProperty): FilterFunction | undefined {
   let filter: FilterFunction | undefined;
-    const keywordFilterMap: { [key: string]: () => any } = {
-        'email': createEmailFilter,
-        'e-mail': createEmailFilter,
-        'mail': createEmailFilter,
-        'phone': createPhoneNumberFilter,
-        'telephone': createPhoneNumberFilter,
-        'mobile': createPhoneNumberFilter,
-        'name': createNameFilter,
-        'fullname': createNameFilter,
-        'full name': createNameFilter,
-        'location': createGPSCoordinatesFilter,
-        'coordinates': createGPSCoordinatesFilter,
-        'geo': createGPSCoordinatesFilter,
-        'gps': createGPSCoordinatesFilter,
-    };
-    const contextPatterns = [
-        { pattern: /\bemail\b|\be-mail\b|\bmail\b/i, filterFunc: createEmailFilter },
-        { pattern: /\bphone\b|\btelephone\b|\bmobile\b/i, filterFunc: createPhoneNumberFilter },
-        { pattern: /\bname\b|\bfullname\b|\bfull name\b/i, filterFunc: createNameFilter },
-        { pattern: /\blocation\b|\bcoordinates\b|\bgeo\b|\bgps\b/i, filterFunc: createGPSCoordinatesFilter },
-    ];
-    const description = (propSchema.description || '').toLowerCase();    
-    for (const keyword in keywordFilterMap) {
-        if (description.includes(keyword)) {
-          filter = keywordFilterMap[keyword]();
-          break;
-        }
-    }
-  if (!filter) {
-    if (propSchema.enum) {
-      // If enum exists, create an enum filter
-      filter = createEnumFilter(propSchema.enum);
-    } else {
-      // Default filter behavior based on property type
-      switch (propSchema.type) {
-      case 'string':
-        filter = createStringFilter(propSchema.format);
+
+  const keywordFilterMap: { [key: string]: () => any } = {
+    "email": createEmailFilter,
+    "e-mail": createEmailFilter,
+    "phone": createPhoneNumberFilter,
+    "name": createNameFilter,
+    "fullname": createNameFilter,
+    "location": createGPSCoordinatesFilter,
+    "coordinates": createGPSCoordinatesFilter,
+    "gps": createGPSCoordinatesFilter,
+  };
+
+  const description = (propSchema.description || "").toLowerCase();
+  for (const keyword in keywordFilterMap) {
+    if (Object.prototype.hasOwnProperty.call(keywordFilterMap, keyword)) {
+      if (description.includes(keyword)) {
+        filter = keywordFilterMap[keyword]();
         break;
-      case 'integer':
-      case 'number':
-        filter = createNumberFilter(propSchema.type);
-        break;
-      case 'boolean':
-        filter = createBooleanFilter();
-        break;
-      case 'array':
-        if (propSchema.items) {
-          filter = createArrayFilter(createStringFilter(propSchema.items.type)); // Example
-        }
-        break;
-        // Add more cases as needed
       }
     }
   }
+
+  if (!filter) {
+    if (propSchema.enum) {
+      filter = createEnumFilter(propSchema.enum);
+    } else {
+      switch (propSchema.type) {
+      case "string":
+        filter = createStringFilter(propSchema.format);
+        break;
+      case "integer":
+        filter = createNumberFilter("integer");
+        break;
+      case "number":
+        filter = createNumberFilter("number");
+        break;
+      case "boolean":
+        filter = createBooleanFilter();
+        break;
+      case "array":
+        if (propSchema.items) {
+          const itemsFilter = generateInferredFilters(propSchema.items);
+          if (itemsFilter) {
+            filter = createArrayFilter(itemsFilter);
+          }
+        }
+        break;
+      case "object":
+        if (propSchema.properties) {
+          const propFilters: { [key: string]: FilterFunction } = {};
+          for (const [key, subSchema] of Object.entries(propSchema.properties)) {
+            const subFilter = generateInferredFilters(subSchema);
+            if (subFilter) {
+              propFilters[key] = subFilter;
+            }
+          }
+          const req = (propSchema as any).required || [];
+          filter = createObjectFilter(propFilters, req);
+        } else {
+          filter = (val: any) => ({data: val});
+        }
+        break;
+      }
+    }
+  }
+
   return filter;
 }
 
 export default inferredFilters;
-

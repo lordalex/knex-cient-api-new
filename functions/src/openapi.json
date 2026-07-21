@@ -1,1025 +1,1294 @@
 {
-    "openapi": "3.0.0",
-    "info": {
-        "title": "KNEX API Gateway",
-        "version": "1.0.0",
-        "description": "API Gateway for KNEX services, proxying requests to a backend service and handling Firebase-based user authentication.",
-        "x-description-i18n": {
-            "en": "API Gateway for KNEX services",
-            "es": "Pasarela API para servicios KNEX"
-        }
+  "openapi": "3.0.0",
+  "info": {
+    "title": "KNEX Valet Client Gateway API",
+    "version": "2.1.0",
+    "description": "This is the public-facing API Gateway for the Knex Valet Client application (Firebase Cloud Functions). It acts as a secure proxy, handling authentication (Firebase Auth), CORS, and routing before forwarding requests to the backend logic. It supports both protected (Authenticated) and casual (Public/Kiosk) endpoints.",
+    "contact": {
+      "name": "API Support",
+      "email": "support@knex-app.xyz"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://us-central1-knex-client24.cloudfunctions.net/api",
+      "description": "Production Cloud Functions Gateway"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Firebase ID Token passed in the Authorization header (Bearer scheme)."
+      },
+      "bodyAuth": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "idToken",
+        "description": "Legacy support: Firebase ID Token passed inside the JSON request body property 'idToken'."
+      }
     },
-    "servers": [
-        {
-            "url": "https://us-east1-knex-client24.cloudfunctions.net/api"
+    "schemas": {
+      "ApiRequestWrapper": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string",
+            "description": "Firebase Authentication ID Token (optional if Authorization header is used)."
+          },
+          "data": {
+            "type": "object",
+            "description": "The actual payload for the requested operation.",
+            "nullable": true
+          }
+        },
+        "example": {
+          "idToken": "your-firebase-id-token",
+          "data": {
+            "modelName": "Ticket",
+            "action": "create",
+            "payload": {
+              "status": "Arrival"
+            }
+          }
         }
-    ],
-    "paths": {
-        "/insert": {
-            "post": {
-                "summary": "Insert data into a model",
-                "description": "Allows inserting data into a specified model. Requires Firebase ID Token. This proxies to the backend 'insert' endpoint.",
-                "operationId": "insertData",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/InsertDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/search": {
-            "post": {
-                "summary": "Search data in a model",
-                "description": "Allows searching for data in a specified model based on criteria. Requires Firebase ID Token. This proxies to the backend 'search' endpoint.",
-                "operationId": "searchData",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/SearchDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/update": {
-            "post": {
-                "summary": "Update data in a model",
-                "description": "Allows updating data in a specified model. Requires Firebase ID Token. This proxies to the backend 'update' endpoint.",
-                "operationId": "updateData",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/UpdateDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/createCompanyAndUpdateProfile": {
-            "post": {
-              "summary": "Onboard company and user.",
-              "operationId": "createCompanyAndUpdateProfile"
-            }
-        },
-        "/createTicket": {
-            "post": {
-                "summary": "Create a new ticket",
-                "description": "Creates a new ticket associated with the authenticated user. Requires Firebase ID Token. This proxies to the backend 'createTicket' endpoint.",
-                "operationId": "createTicket",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/CreateTicketDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/searchUser": {
-            "post": {
-                "summary": "Search for a user",
-                "description": "Searches for user data based on provided criteria. Requires Firebase ID Token. This proxies to the backend 'searchUser' endpoint.",
-                "operationId": "searchUser",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/SearchDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/createUser": {
-            "post": {
-                "summary": "Create a new authenticated user profile",
-                "description": "Creates a user profile (UserClient) linked to the authenticated Firebase user. Requires Firebase ID Token. This proxies to the backend 'createUserClient' endpoint.",
-                "operationId": "createUser",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/CreateUserDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/cancelTicket": {
-            "post": {
-                "summary": "Cancel a ticket",
-                "description": "Sets a ticket's status to cancelled. Requires Firebase ID Token. The data payload should contain the ticket ID. This proxies to the backend 'setTicketToCancel' endpoint.",
-                "operationId": "cancelTicket",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GenericDataPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/setTip": {
-            "post": {
-                "summary": "Set a tip for a ticket",
-                "description": "Adds a tip amount to a ticket. Requires Firebase ID Token. The data payload should contain the ticket ID and tip amount. This proxies to the backend 'setTicketTip' endpoint.",
-                "operationId": "setTip",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GenericDataPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/ticketToDeparture": {
-            "post": {
-                "summary": "Set ticket status to departure",
-                "description": "Updates a ticket's status to indicate departure. Requires Firebase ID Token. The data payload should contain the ticket ID. This proxies to the backend 'ticketToDeparture' endpoint.",
-                "operationId": "ticketToDeparture",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GenericDataPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/createCasualUser": {
-            "post": {
-                "summary": "Create a casual user profile",
-                "description": "Creates a user profile (UserClient) without requiring prior Firebase authentication. `idToken` is not used. This proxies to the backend 'createUserClient' endpoint.",
-                "operationId": "createCasualUser",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "data": {
-                                        "$ref": "#/components/schemas/CreateCasualUserDataRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/getTicketList": {
-            "post": {
-                "summary": "Get a list of tickets by status",
-                "description": "Retrieves a list of tickets filtered by status for the authenticated user. Requires Firebase ID Token. This proxies to the backend 'getTicketList' endpoint.",
-                "operationId": "getTicketList",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GetTicketListRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/linkUserClientToTicketByProvisionalPIN": {
-            "post": {
-                "summary": "Link User to Ticket by PIN",
-                "description": "Links a casual user, identified by their phone number, to an existing ticket using a provisional PIN. This is an unauthenticated endpoint used to 'claim' a ticket. This proxies to the backend 'linkUserClientToTicketByProvisionalPIN' endpoint.",
-                "operationId": "linkUserClientToTicketByProvisionalPIN",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "data": {
-                                        "$ref": "#/components/schemas/LinkUserClientByPinRequestPayload"
-                                    }
-                                },
-                                "required": [ "data" ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/setTicketStatus": {
-            "post": {
-                "summary": "Set ticket status",
-                "description": "Updates the status of a specific ticket. Requires Firebase ID Token. This proxies to the backend 'setTicketStatus' endpoint.",
-                "operationId": "setTicketStatus",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/SetTicketStatusRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/setCarLocation": {
-            "post": {
-                "summary": "Set car location for a ticket",
-                "description": "Updates the car's parking location for a specific ticket. Requires Firebase ID Token. This proxies to the backend 'setCarLocation' endpoint.",
-                "operationId": "setCarLocation",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/SetCarLocationRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/setKeysLocation": {
-            "post": {
-                "summary": "Set keys locker location for a ticket",
-                "description": "Updates the keys' locker location for a specific ticket. Requires Firebase ID Token. This proxies to the backend 'setKeysLocation' endpoint.",
-                "operationId": "setKeysLocation",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/SetKeysLocationRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/get-enum": {
-            "post": {
-                "summary": "Get enum values for a model property",
-                "description": "Fetches the possible enum values for a given property in a data model. Requires Firebase ID Token. This proxies to the backend 'get-enum' endpoint.",
-                "operationId": "getEnumForProperty",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GetEnumRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/generate-car-details": {
-            "post": {
-                "summary": "Generate car details from image",
-                "description": "Accepts a base64-encoded image and returns identified car details (e.g., make, model, color). Requires Firebase ID Token. This proxies to the backend 'generate-car-details' endpoint.",
-                "operationId": "generateCarDetails",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GenerateCarDetailsRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Car details generated successfully.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "allOf": [
-                                        { "$ref": "#/components/schemas/KnexApiResponse" },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "data": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "year": { "type": "number" },
-                                                        "manufacturer": { "type": "string" },
-                                                        "color": { "type": "string" },
-                                                        "plate": { "type": "string" }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/generatePINandticket": {
-            "post": {
-                "summary": "Generate PIN and/or ticket for the authenticated user",
-                "description": "Generates a PIN for the authenticated user. If the user is an attendant, a ticket may also be created. Requires Firebase ID Token. The request body does not contain a 'data' object; the user's email is derived from the token on the server side. This proxies to the backend 'generatePINandticket' endpoint.",
-                "operationId": "generatePINandTicket",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    }
-                                },
-                                "required": [ "idToken" ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "PIN (and potentially ticket) generated successfully.",
-                         "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/KnexApiResponse"
-                                }
-                            }
-                        }
-                    },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/confirmPayment": {
-            "post": {
-                "summary": "Confirm payment for a ticket or service",
-                "description": "Confirms a payment transaction, typically for a ticket. Requires Firebase ID Token. The data payload should contain relevant payment and ticket identifiers. This proxies to the backend 'confirmPayment' endpoint.",
-                "operationId": "confirmPayment",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GenericDataPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": { "$ref": "#/components/responses/GenericSuccess" },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
-        },
-        "/getLatestTicket": {
-            "post": {
-                "summary": "Get the latest ticket for a user client",
-                "description": "Retrieves the most recent ticket for a specified user client. Requires Firebase ID Token. The user's identity from the token is used for authorization. This proxies to the backend 'getLatestTicket' endpoint.",
-                "operationId": "getLatestTicket",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "idToken": {
-                                        "type": "string",
-                                        "description": "Firebase ID Token to authenticate the request."
-                                    },
-                                    "data": {
-                                        "$ref": "#/components/schemas/GetLatestTicketRequestPayload"
-                                    }
-                                },
-                                "required": [
-                                    "idToken",
-                                    "data"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                         "description": "Latest ticket details.",
-                         "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/KnexApiResponse"
-                                }
-                            }
-                        }
-                    },
-                    "400": { "$ref": "#/components/responses/BadRequest" },
-                    "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalServerError" },
-                    "502": { "$ref": "#/components/responses/BadGateway" }
-                }
-            }
+      },
+      "ApiResponseWrapper": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Indicates the outcome of the request.",
+            "example": "success"
+          },
+          "message": {
+            "type": "string",
+            "description": "A human-readable message providing details about the result.",
+            "example": "Operation completed successfully."
+          },
+          "data": {
+            "type": "object",
+            "description": "The primary data payload of the response.",
+            "nullable": true
+          },
+          "result": {
+            "type": "object",
+            "description": "Additional results or metadata.",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "description": "An error message if the request failed.",
+            "nullable": true
+          }
         }
-    },
-    "components": {
-        "schemas": {
-            "ErrorResponse": {
-                "type": "object",
-                "properties": {
-                    "error": { "type": "string", "description": "Error message." }
-                },
-                "required": ["error"]
-            },
-            "KnexApiResponse": {
-                "type": "object",
-                "properties": {
-                    "status": { "oneOf": [{ "type": "string" }, { "type": "number" }], "description": "Status of the API call (e.g., 'success', 'error', 200)." },
-                    "data": { "type": "object", "additionalProperties": true, "description": "Primary data payload of the response." },
-                    "result": { "type": "object", "additionalProperties": true, "description": "Alternative result payload." },
-                    "tickets": { "type": "array", "items": { "type": "object", "additionalProperties": true }, "description": "A list of tickets." },
-                    "message": { "type": "string", "description": "A descriptive message from the backend." },
-                    "pin": { "type": "string", "description": "A generated PIN, if applicable." },
-                    "error": { "type": "string", "description": "An error message, if the call failed." }
-                },
-                "description": "Generic response structure from the KNEX API backend."
-            },
-            "InsertDataRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "modelName": { "type": "string", "description": "The name of the model to insert data into." },
-                    "insData": { "type": "object", "additionalProperties": true, "description": "The data to insert." }
-                },
-                "required": ["modelName", "insData"]
-            },
-            "SearchDataRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "modelName": { "type": "string", "description": "The name of the model to search." },
-                    "searchCriteria": { "type": "object", "additionalProperties": true, "description": "Criteria for the search." }
-                },
-                "required": ["modelName", "searchCriteria"]
-            },
-            "UpdateDataRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "modelName": { "type": "string", "description": "The name of the model to update." },
-                    "data": { "type": "object", "additionalProperties": true, "description": "The data for update, which must include an 'id' field for identifying the record." }
-                },
-                "required": ["modelName", "data"]
-            },
-            "VehicleInfoRequest": {
-                "type": "object",
-                "properties": {
-                    "model": { "type": "string", "nullable": true, "description": "Vehicle model." },
-                    "color": { "type": "string", "nullable": true, "description": "Vehicle color." },
-                    "plate": { "type": "string", "description": "Vehicle license plate." }
-                },
-                "required": ["plate"]
-            },
-            "CreateTicketDataRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "site": { "type": "string", "description": "Identifier for the site where the ticket is created." },
-                    "vehicleInfo": { "$ref": "#/components/schemas/VehicleInfoRequest" }
-                },
-                "required": ["site", "vehicleInfo"]
-            },
-            "CreateUserDataRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "firstName": { "type": "string" },
-                    "lastName": { "type": "string" },
-                    "address": { "type": "string" },
-                    "phoneNumber": { "type": "string", "nullable": true },
-                    "photoURL": { "type": "string", "format": "uri", "nullable": true }
-                },
-                "required": ["firstName", "lastName", "address"]
-            },
-            "CreateCasualUserDataRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "phoneNumber": { "type": "string" },
-                    "email": { "type": "string", "format": "email", "nullable": true, "description": "Optional email for the casual user."}
-                },
-                "required": ["phoneNumber"]
-            },
-            "GetTicketListRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "status": { "type": "string", "description": "Status to filter tickets by (e.g., 'Parked', 'Departure')." }
-                },
-                "required": ["status"]
-            },
-            "LinkUserClientByPinRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "pin": {
-                        "type": "string",
-                        "description": "The provisional PIN associated with the ticket to be claimed."
-                    },
-                    "phoneNumber": {
-                        "type": "string",
-                        "description": "The user's phone number, used to identify their profile to link to the ticket."
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Internal Server Error: Missing ID Token"
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "description": "A valet ticket object.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier for the ticket."
+          },
+          "ticket_number": {
+            "type": "string",
+            "description": "The human-readable ticket number."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Arrival",
+              "Parked",
+              "Departure",
+              "Completed",
+              "Cancelled"
+            ],
+            "description": "The current status of the valet ticket."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the ticket was created."
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the user."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "The user's email address."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "ATTENDANT",
+              "CLIENT"
+            ],
+            "description": "The role of the user within the system."
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/createTicket": {
+      "post": {
+        "summary": "Create a new Ticket",
+        "description": "Generates a new valet ticket for an authenticated user. The request must include vehicle information and the site ID.",
+        "operationId": "createTicket",
+        "requestBody": {
+          "required": true,
+          "description": "Request body must contain the ticket data, including vehicle info and site ID.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              },
+              "examples": {
+                "CreateNewTicket": {
+                  "value": {
+                    "idToken": "your-firebase-id-token",
+                    "data": {
+                      "vehicleInfo": {
+                        "make": "Toyota",
+                        "model": "Camry",
+                        "color": "Blue"
+                      },
+                      "siteId": "your-site-id"
                     }
-                },
-                "required": ["pin", "phoneNumber"]
-            },
-            "SetTicketStatusRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "id": { "type": "string", "description": "ID of the ticket to update." },
-                    "status": { "$ref": "#/components/schemas/Ticket/properties/status" }
-                },
-                "required": ["id", "status"]
-            },
-            "SetCarLocationRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "id": { "type": "string", "description": "ID of the ticket." },
-                    "location": { "type": "string", "description": "New car location (e.g., 'Spot A12')." }
-                },
-                "required": ["id", "location"]
-            },
-            "SetKeysLocationRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "id": { "type": "string", "description": "ID of the ticket." },
-                    "location": { "type": "string", "description": "New keys location (e.g., 'Locker 5')." }
-                },
-                "required": ["id", "location"]
-            },
-            "GetEnumRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "modelName": { "type": "string" },
-                    "propertyName": { "type": "string" }
-                },
-                "required": ["modelName", "propertyName"]
-            },
-            "GenerateCarDetailsRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "imageData": { "type": "string", "format": "byte", "description": "Base64 encoded image data." },
-                    "mimeType": { "type": "string", "description": "MIME type of the image (e.g., 'image/jpeg')." }
-                },
-                "required": ["imageData", "mimeType"]
-            },
-            "GetLatestTicketRequestPayload": {
-                "type": "object",
-                "properties": {
-                    "userclient": { "type": "string", "description": "Identifier for the user client, typically their email or ID." }
-                },
-                "required": ["userclient"]
-            },
-            "GenericDataPayload": {
-                "type": "object",
-                "additionalProperties": true,
-                "description": "A generic data payload for endpoints that accept flexible data. For example, it might contain `{ 'id': 'ticket-123' }` for 'cancelTicket' or `{ 'id': 'ticket-123', 'tip': 10.00 }` for 'setTip'."
-            },
-            "BusinessProfile": {
-                "type": "object",
-                "x-label": "Business Profiles",
-                "menu": false,
-                "properties": {
-                  "id": { "type": "string", "readOnly": true, "show": false },
-                  "email": { "type": "string", "format": "email", "show": true },
-                  "firstname": { "type": "string", "x-label": "First Name", "show": true },
-                  "lastname": { "type": "string", "x-label": "Last Name", "show": true },
-                  "role": { "type": "string", "enum": ["BUSINESS_OWNER", "MANAGER", "ATTENDANT"], "show": true },
-                  "companyName": { "type": "string", "x-label": "Company Name", "show": true },
-                  "companyAddress": { "type": "string", "format": "textarea", "x-label": "Company Address", "show": true },
-                  "companyPhone": { "type": "string", "x-label": "Company Phone" },
-                  "companySchedules": { "type": "object", "x-label": "Operating Hours" }
-                },
-                "required": ["email", "role"]
-            },
-            "AdminRegistration": { "type": "object", "properties": { "id": { "type": "string" } } },
-            "UserClient": { "type": "object", "properties": { "id": { "type": "string" } } },
-            "UserAttendant": {
-                "type": "object",
-                "x-label": "Attendants",
-                "menu": true,
-                "properties": {
-                    "id": { "type": "string", "show": false },
-                    "firstname": { "type": "string", "show": true },
-                    "lastname": { "type": "string", "show": true },
-                    "email": { "type": "string", "format": "email", "show": true },
-                    "role": { "type": "string", "enum": ["ATTENDANT", "MANAGER"], "show": true },
-                    "businessOwnerId": { "type": "string", "$ref": "#/components/schemas/BusinessProfile", "x-label": "Business", "show": true }
+                  }
                 }
-            },
-            "VehicleData": { "type": "object", "properties": { "id": { "type": "string" } } },
-            "ParkingSpaceInfo": { "type": "object", "properties": { "spaceId": { "type": "string" } } },
-            "LockerSpaceInfo": { "type": "object", "properties": { "lockerId": { "type": "string" } } },
-            "Site": { "type": "object", "properties": { "id": { "type": "string" } } },
-            "Ticket": {
-                "type": "object",
-                "x-label": "Tickets",
-                "menu": true,
-                "properties": {
-                    "id": { "type": "string", "show": false },
-                    "status": {
-                        "type": "string",
-                        "enum": [ "Arrival", "Processing-Arrival", "Parked", "Departure", "Processing-Departure", "Complete", "Cancelled" ],
-                        "description": "The current status of the ticket.",
-                        "show": true
-                    }
-                }
+              }
             }
+          }
         },
         "responses": {
-            "BadRequest": {
-                "description": "Bad Request - The request is malformed, has invalid syntax, or missing required parameters.",
-                "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
-            },
-            "Unauthorized": {
-                "description": "Unauthorized - A valid Firebase ID Token is required for this endpoint but was not provided or was invalid.",
-                "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
-            },
-            "NotFound": {
-                "description": "Not Found - The requested endpoint or resource does not exist.",
-                "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
-            },
-            "InternalServerError": {
-                "description": "Internal Server Error - An unexpected error occurred within the API Gateway.",
-                "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
-            },
-            "BadGateway": {
-                "description": "Bad Gateway - The API Gateway received an invalid response from the upstream KNEX backend service.",
-                "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
-            },
-            "GenericSuccess": {
-                 "description": "Operation successful. The response payload will vary based on the endpoint.",
-                 "content": { "application/json": { "schema": { "$ref": "#/components/schemas/KnexApiResponse" } } }
+          "200": {
+            "description": "Ticket created successfully. Returns the newly created ticket object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWrapper"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "status": "success",
+                      "message": "Ticket created",
+                      "data": {
+                        "id": "tck_12345",
+                        "ticket_number": "101",
+                        "status": "Arrival",
+                        "created_at": "2025-11-29T10:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
             }
+          },
+          "401": {
+            "description": "Unauthorized. The provided ID token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "UnauthorizedError": {
+                    "value": {
+                      "error": "Unauthorized: Invalid token"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
+      }
+    },
+    "/createProvisionalTicket": {
+      "post": {
+        "summary": "Create Provisional Ticket (Casual)",
+        "description": "Creates a ticket without a registered user (e.g., from a kiosk). This endpoint is public and does not require an authentication token. It's used for casual customers who are not registered in the system.",
+        "operationId": "createProvisionalTicket",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "description": "The request must contain vehicle information and the site ID.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "vehicleInfo": {
+                        "type": "object",
+                        "description": "Information about the vehicle."
+                      },
+                      "siteId": {
+                        "type": "string",
+                        "description": "The ID of the valet site."
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "ProvisionalTicket": {
+                  "value": {
+                    "data": {
+                      "vehicleInfo": {
+                        "make": "Honda",
+                        "model": "Civic",
+                        "color": "Black"
+                      },
+                      "siteId": "your-site-id"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Provisional ticket created successfully. The response includes a PIN for the user to retrieve their ticket later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWrapper"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "status": "success",
+                      "message": "Provisional ticket created",
+                      "data": {
+                        "ticketId": "tck_67890",
+                        "pin": "1234"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cancelTicket": {
+      "post": {
+        "summary": "Cancel a Ticket (Alias)",
+        "description": "Legacy alias for `/setTicketToCancel`. Updates a ticket's status to 'Cancelled'. Requires authentication.",
+        "operationId": "cancelTicketAlias",
+        "requestBody": {
+          "required": true,
+          "description": "Requires the ID of the ticket to be cancelled and a reason for cancellation.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "ticketId": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "ticketId"
+                    ]
+                  }
+                }
+              },
+              "examples": {
+                "CancelRequest": {
+                  "value": {
+                    "idToken": "your-firebase-id-token",
+                    "data": {
+                      "ticketId": "tck_12345",
+                      "reason": "Customer changed their mind."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket cancelled successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWrapper"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/setTicketToCancel": {
+      "post": {
+        "summary": "Cancel a Ticket",
+        "description": "Canonical endpoint to cancel a ticket. Updates a ticket's status to 'Cancelled'. Requires authentication.",
+        "operationId": "setTicketToCancel",
+        "requestBody": {
+          "required": true,
+          "description": "Requires the ID of the ticket to be cancelled.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              },
+              "examples": {
+                "CancelRequest": {
+                  "value": {
+                    "idToken": "your-firebase-id-token",
+                    "data": {
+                      "ticketId": "tck_12345"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket cancelled successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWrapper"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getTicketList": {
+      "post": {
+        "summary": "Get List of Tickets",
+        "description": "Retrieves a list of tickets, optionally filtered by status. The user's context (e.g., their company or role) is automatically inferred from the authentication token.",
+        "operationId": "getTicketList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "example": "Parked"
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "FilterByStatus": {
+                  "value": {
+                    "idToken": "your-firebase-id-token",
+                    "data": {
+                      "status": "Parked"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A list of tickets matching the criteria.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticket"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "TicketList": {
+                    "value": {
+                      "status": "success",
+                      "data": [
+                        {
+                          "id": "tck_123",
+                          "ticket_number": "101",
+                          "status": "Parked",
+                          "created_at": "2025-11-29T10:00:00Z"
+                        },
+                        {
+                          "id": "tck_456",
+                          "ticket_number": "102",
+                          "status": "Parked",
+                          "created_at": "2025-11-29T10:05:00Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getTicketByPIN": {
+      "post": {
+        "summary": "Get Ticket by PIN (Casual)",
+        "description": "Retrieves a ticket using a secure PIN. This is a public endpoint for casual users who do not have an account.",
+        "operationId": "getTicketByPIN",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "description": "Requires the PIN associated with the ticket.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "pin": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "pin"
+                    ]
+                  }
+                }
+              },
+              "examples": {
+                "GetByPIN": {
+                  "value": {
+                    "data": {
+                      "pin": "1234"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket found and returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWrapper"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid PIN. The provided PIN does not match any ticket.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ticketToDeparture": {
+      "post": {
+        "summary": "Request Vehicle (Alias)",
+        "description": "Legacy alias for `/setToDeparture`. Changes ticket status to 'Departure', signaling the attendant to retrieve the car.",
+        "operationId": "ticketToDepartureAlias",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setToDeparture": {
+      "post": {
+        "summary": "Request Vehicle",
+        "description": "Changes ticket status to 'Departure', signaling the attendant to retrieve the car.",
+        "operationId": "setToDeparture",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/ticketToDepartureCasual": {
+      "post": {
+        "summary": "Request Vehicle (Casual)",
+        "description": "Alias for `/setToDepartureCasual`. Allows requesting a vehicle without full login (e.g. via SMS link).",
+        "operationId": "ticketToDepartureCasualAlias",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setTip": {
+      "post": {
+        "summary": "Set Tip (Alias)",
+        "description": "Legacy alias for `/setTicketTip`. Records a tip for a transaction.",
+        "operationId": "setTipAlias",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tip recorded"
+          }
+        }
+      }
+    },
+    "/setTicketTip": {
+      "post": {
+        "summary": "Set Tip",
+        "description": "Records a tip amount for a specific ticket.",
+        "operationId": "setTicketTip",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tip recorded"
+          }
+        }
+      }
+    },
+    "/createCasualUser": {
+      "post": {
+        "summary": "Create Casual User (Alias)",
+        "description": "Alias for `/createUserClient`. Registers a user with minimal details (often just phone/email).",
+        "operationId": "createCasualUserAlias",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User created"
+          }
+        }
+      }
+    },
+    "/linkUserClientToProvisionalTicket": {
+      "post": {
+        "summary": "Link User to Ticket (Alias)",
+        "description": "Alias for `/linkUserClientToTicketByProvisionalPIN`. Links a provisional ticket to a registered user.",
+        "operationId": "linkUserClientToProvisionalTicketAlias",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Linked successfully"
+          }
+        }
+      }
+    },
+    "/generatePINandticket": {
+      "post": {
+        "summary": "Generate PIN and Ticket",
+        "description": "Generates a unique PIN and associated ticket for the authenticated user. Note: This endpoint ignores the 'data' payload and uses the authenticated email.",
+        "operationId": "generatePINandticket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PIN generated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pin": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/generateReport": {
+      "post": {
+        "summary": "Generate Data Report",
+        "description": "Generates analytical reports for a specific model (e.g. 'Ticket', 'User').",
+        "operationId": "generateReport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "modelName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "modelName"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report generated"
+          }
+        }
+      }
+    },
+    "/search": {
+      "post": {
+        "summary": "Search Data",
+        "description": "Generic search endpoint for any data model.",
+        "operationId": "search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results"
+          }
+        }
+      }
+    },
+    "/update": {
+      "post": {
+        "summary": "Update Data",
+        "description": "Generic update endpoint for any data model.",
+        "operationId": "update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update successful"
+          }
+        }
+      }
+    },
+    "/insert": {
+      "post": {
+        "summary": "Insert Data",
+        "description": "Generic insert endpoint for any data model.",
+        "operationId": "insert",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiRequestWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Insert successful"
+          }
+        }
+      }
+    },
+    "/backfillCompanyId": {
+      "post": {
+        "summary": "Backfill Company ID",
+        "description": "Admin Utility: Populates the company ID for records that are missing it. This is a data maintenance endpoint.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/confirmPayment": {
+      "post": {
+        "summary": "Confirm Payment",
+        "description": "Confirms a Stripe payment intent, finalizing the payment process for a ticket.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/createAttendant": {
+      "post": {
+        "summary": "Create Attendant",
+        "description": "Creates a new UserAttendant record, typically invited by a company admin.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/createCompanyAndUpdateProfile": {
+      "post": {
+        "summary": "Create Company",
+        "description": "Creates a new company and links it to the calling user's profile, making them the company owner.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/createLocation": {
+      "post": {
+        "summary": "Create Location",
+        "description": "Adds a new physical location (e.g., a garage or lot) to a company.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/createTicketForAttendant": {
+      "post": {
+        "summary": "Create Ticket (Attendant)",
+        "description": "An attendant-specific workflow to create a new valet ticket for a customer.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/createUser": {
+      "post": {
+        "summary": "Create User",
+        "description": "Generic user creation endpoint. The specific type of user (Client, Attendant) is determined by the payload.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/createUserClient": {
+      "post": {
+        "summary": "Create Client",
+        "description": "Creates a new UserClient, representing a customer of the valet service.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/generate-car-details": {
+      "post": {
+        "summary": "AI Vehicle Details",
+        "description": "Analyzes an image of a vehicle to automatically determine its make, model, and color using AI.",
+        "responses": {
+          "200": {
+            "description": "Analysis result"
+          }
+        }
+      }
+    },
+    "/get-enum": {
+      "post": {
+        "summary": "Get Enum",
+        "description": "Retrieves the valid enum values for a given schema property (e.g., the possible values for 'Ticket.status').",
+        "responses": {
+          "200": {
+            "description": "Enum values"
+          }
+        }
+      }
+    },
+    "/getAttendants": {
+      "post": {
+        "summary": "Get Attendants",
+        "description": "Lists all attendants associated with the user's company.",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/getAttendantsForAdmin": {
+      "post": {
+        "summary": "Get Attendants (Admin)",
+        "description": "Admin endpoint to view all attendants across all companies.",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/getAttendantsForCompany": {
+      "post": {
+        "summary": "Get Company Attendants",
+        "description": "List all attendants for the current user's company.",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/getBusinessProfile": {
+      "post": {
+        "summary": "Get Business Profile",
+        "description": "Retrieves a combined profile containing both user details and their associated company information.",
+        "responses": {
+          "200": {
+            "description": "Profile data"
+          }
+        }
+      }
+    },
+    "/getCompany": {
+      "post": {
+        "summary": "Get Company",
+        "description": "Get details for the user's currently associated company.",
+        "responses": {
+          "200": {
+            "description": "Company data"
+          }
+        }
+      }
+    },
+    "/getCompanyDetailsForAdmin": {
+      "post": {
+        "summary": "Get Company (Admin)",
+        "description": "Admin endpoint to get full, unrestricted details for any company.",
+        "responses": {
+          "200": {
+            "description": "Company data"
+          }
+        }
+      }
+    },
+    "/getLatestTicket": {
+      "post": {
+        "summary": "Get Latest Ticket",
+        "description": "Gets the most recent ticket for the authenticated user.",
+        "responses": {
+          "200": {
+            "description": "Ticket data"
+          }
+        }
+      }
+    },
+    "/getLocationsForCompany": {
+      "post": {
+        "summary": "Get Locations",
+        "description": "List all physical locations for the user's company.",
+        "responses": {
+          "200": {
+            "description": "Locations list"
+          }
+        }
+      }
+    },
+    "/getLocationsForCompanyForAdmin": {
+      "post": {
+        "summary": "Get Locations (Admin)",
+        "description": "Admin endpoint to list all locations across all companies.",
+        "responses": {
+          "200": {
+            "description": "Locations list"
+          }
+        }
+      }
+    },
+    "/getSumTipsForAdmin": {
+      "post": {
+        "summary": "Tip Summary",
+        "description": "Admin endpoint to get aggregated tip data across the platform.",
+        "responses": {
+          "200": {
+            "description": "Summary data"
+          }
+        }
+      }
+    },
+    "/getSumTipsForAdminPerAttendant": {
+      "post": {
+        "summary": "Attendant Tip Summary",
+        "description": "Admin endpoint for tip data, grouped by each attendant.",
+        "responses": {
+          "200": {
+            "description": "Summary data"
+          }
+        }
+      }
+    },
+    "/getTicketListForAdmin": {
+      "post": {
+        "summary": "Ticket List (Admin)",
+        "description": "Admin endpoint for a full, unfiltered view of all tickets in the system.",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/getTipsForAdmin": {
+      "post": {
+        "summary": "Get Tips",
+        "description": "Admin endpoint to retrieve a detailed history of all tips.",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/getUser": {
+      "post": {
+        "summary": "Get User",
+        "description": "Get details for the currently authenticated user.",
+        "responses": {
+          "200": {
+            "description": "User data"
+          }
+        }
+      }
+    },
+    "/getUserByEmail": {
+      "post": {
+        "summary": "Get User by Email",
+        "description": "Look up a user profile by their email address.",
+        "responses": {
+          "200": {
+            "description": "User data"
+          }
+        }
+      }
+    },
+    "/getUserProfileByEmail": {
+      "post":{
+        "summary": "Get Profile by Email",
+        "description": "Look up a full user profile (including associated data) by email.",
+        "responses": {
+          "200": {
+            "description": "Profile data"
+          }
+        }
+      }
+    },
+    "/getUsersForCompany": {
+      "post": {
+        "summary": "Get Company Users",
+        "description": "List all users registered under the current user's company.",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/linkUserClientToTicketByProvisionalPIN": {
+      "post": {
+        "summary": "Link User to Ticket",
+        "description": "Casual endpoint to claim a provisional ticket and link it to a user account by providing the PIN.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/migrateData": {
+      "post": {
+        "summary": "Migrate Data",
+        "description": "System admin utility for performing data migrations between database schemas or structures.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/registerAttendant": {
+      "post": {
+        "summary": "Register Attendant",
+        "description": "The registration flow for a new attendant, linking them to a company.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/searchUser": {
+      "post": {
+        "summary": "Search User",
+        "description": "A specific user search endpoint, likely with more detailed filtering options than the generic search.",
+        "responses": {
+          "200": {
+            "description": "Results"
+          }
+        }
+      }
+    },
+    "/setCarLocation": {
+      "post": {
+        "summary": "Set Car Location",
+        "description": "Updates the parking space or location of a car associated with a ticket.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setKeysLocation": {
+      "post": {
+        "summary": "Set Keys Location",
+        "description": "Updates the location of the car keys (e.g., a specific key locker or hook number).",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setTicketStatus": {
+      "post": {
+        "summary": "Set Ticket Status",
+        "description": "A generic endpoint to update the status of a ticket to any valid state.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setTicketToProcessing": {
+      "post": {
+        "summary": "Set Processing",
+        "description": "Updates ticket status to 'Processing', typically used when payment is being handled.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setToCancelForClient": {
+      "post": {
+        "summary": "Client Cancel",
+        "description": "Allows a client to request the cancellation of their own ticket.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/setToDepartureCasual": {
+      "post": {
+        "summary": "Departure (Casual)",
+        "description": "A public endpoint for a casual user to request their vehicle for departure, likely using a PIN or unique link.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/ticketToParked": {
+      "post": {
+        "summary": "Park Ticket",
+        "description": "Sets the ticket status to 'Parked' after the attendant has parked the vehicle.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/updateAttendant": {
+      "post": {
+        "summary": "Update Attendant",
+        "description": "Updates the details of an existing attendant.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/updateCompany": {
+      "post": {
+        "summary": "Update Company",
+        "description": "Updates the details of an existing company.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/updateLocation": {
+      "post": {
+        "summary": "Update Location",
+        "description": "Updates the details of an existing location.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/updateUser": {
+      "post": {
+        "summary": "Update User",
+        "description": "Updates the details of an existing user.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
     }
+  }
 }
